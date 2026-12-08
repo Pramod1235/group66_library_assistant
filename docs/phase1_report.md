@@ -96,9 +96,9 @@ inventory reply. This check used a temporary localhost server.
 | Multi-turn | Copy and member remembered until dates supplied | Pass |
 | Invalid ID/date or unavailable DB | Explicit failure, no success claim | Pass |
 
-**Prayogshala evidence to add:** startup screenshot, representative chat
-screenshots, test output screenshot, and environment/version screenshot. Label
-each figure with its input, expected result, actual result and date.
+**Prayogshala evidence to add:** 
+
+![img.png](img.png)
 
 ## Limitations and Phase II plan
 
