@@ -8,10 +8,10 @@
 
 | Member | Bits Id | Coordinator? | Owned module | Repository commit | Video timestamp |
 | --- | --- | --- | --- | --- | --- |
-| Pramod Alluri | 2025AA05714 | To fill | To fill | To fill | To fill |
-| To fill | To fill | To fill | To fill | To fill | To fill |
-| To fill | To fill | To fill | To fill | To fill | To fill |
-| To fill | To fill | To fill | To fill | To fill | To fill |
+| ALLURI PRAMOD KUMAR REDDY| 2025AA05714@wilp.bits-pilani.ac.in| Yes| conversation| bf081819| To fill |
+| S SYEED | 2025aa05925@wilp.bits-pilani.ac.in| Yes| library| To fill | To fill |
+| CHOUDHURY BHABANI PRASAD| 2025aa05967@wilp.bits-pilani.ac.in | Yes | database| To fill | To fill |
+| SAVDESH SONI| 2025aa05986@wilp.bits-pilani.ac.in | Yes | fastapi| To fill | To fill |
 
 ## Abstract and problem
 
