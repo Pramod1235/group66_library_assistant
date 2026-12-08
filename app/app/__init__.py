@@ -1,0 +1,1 @@
+"""Community library equipment assistant."""
