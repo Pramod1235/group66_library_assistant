@@ -43,6 +43,7 @@ Example requests:
 
 ```text
 How many projectors are available?
+What is C01-01?
 Reserve P01-1 for M001 from 2027-01-20 to 2027-01-22
 Lend C01-1 to M001 for 7 days
 Return C01-1 damaged
@@ -51,7 +52,8 @@ Cancel reservation 1
 ```
 
 Use dates in the future for live reservations. To reset an unfinished request,
-type `reset`. To exit the CLI, type `quit`.
+type `reset`. To exit the CLI, type `quit`. Asking what a copy ID means shows
+its equipment type and condition without selecting it for a pending loan.
 
 ### Optional FastAPI interface
 

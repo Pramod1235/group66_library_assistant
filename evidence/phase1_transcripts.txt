@@ -5,7 +5,7 @@ Assistant: Projector: 2 available out of 2 total for 2026-01-10 to 2026-01-10.
 Assistant: Reservation 1 confirmed: P01-1 for M001 from 2026-01-20 to 2026-01-22.
 
 [conflict; clock=2026-01-10] User: Reserve P01-1 for M002 from 2026-01-21 to 2026-01-23
-Assistant: Could not complete the request: P01-1 already has a reservation in that period.
+Assistant: Could not complete the request: P01-1 already has a reservation in that period. Which copy ID? Projector copy IDs: P01-2 (Projector). For example, P01-2 and P01-02 mean the same copy.
 
 [lending; clock=2026-01-10] User: Lend C01-1 to M001 for 2 days
 Assistant: Loan 1 recorded: C01-1 lent to M001. Due 2026-01-12.
@@ -17,10 +17,10 @@ Assistant: C01-1 lent to M001, due 2026-01-12
 Assistant: Return recorded for C01-1. Condition: Damaged.
 
 [damage check; clock=2026-01-13] User: Lend C01-1 to M002
-Assistant: Could not complete the request: C01-1 is damaged and cannot be lent.
+Assistant: Could not complete the request: C01-1 is damaged and cannot be lent. Which copy ID? Camera copy IDs: C01-2 (Camera). For example, C01-2 and C01-02 mean the same copy.
 
 [multi-turn; clock=2026-01-10] User: Reserve R01-1
-Assistant: What is the member ID?
+Assistant: What is the member ID? Known IDs: M001, M002. For example, M1 and M001 mean the same member.
 
 [multi-turn; clock=2026-01-10] User: M001
 Assistant: What start date? Use YYYY-MM-DD.

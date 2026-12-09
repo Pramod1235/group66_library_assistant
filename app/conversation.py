@@ -12,14 +12,18 @@ from .library import (
 )
 
 
-COPY_PATTERN = re.compile(r"\b([PCRDS]\d{2}-\d+)\b", re.I)
-MEMBER_PATTERN = re.compile(r"\b(M\d{3})\b", re.I)
+COPY_PATTERN = re.compile(r"\b([PCRDS]\d{2})-(\d+)\b", re.I)
+MEMBER_PATTERN = re.compile(r"\bM(\d{1,3})(?![\w-])", re.I)
 DATE_PATTERN = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 DAYS_PATTERN = re.compile(r"\b(\d+)\s+days?\b", re.I)
 
 
 def _intent(message):
     text = message.lower().strip()
+    if re.fullmatch(r"(hi|hello|hey)[!.]?", text):
+        return "greeting"
+    if re.search(r"\b(what is|what's|tell me about|describe)\s+(?:the\s+)?[pcrds]\d{2}-\d+\b", text):
+        return "copy_info"
     if re.search(r"\bcancel reservation\b", text):
         return "cancel_reservation"
     if text in {"reset", "cancel", "start over"}:
@@ -43,9 +47,10 @@ def _extract(message, slots):
     dates = DATE_PATTERN.findall(message)
     days = DAYS_PATTERN.search(message)
     if copy:
-        slots["copy_id"] = copy.group(1).upper()
+        # Accept P01-01 as another way of writing the stored ID P01-1.
+        slots["copy_id"] = f"{copy.group(1).upper()}-{int(copy.group(2))}"
     if member:
-        slots["member_id"] = member.group(1).upper()
+        slots["member_id"] = f"M{int(member.group(1)):03d}"
     if len(dates) >= 2:
         slots["start"] = dates[0]
         slots["end"] = dates[1]
@@ -81,11 +86,130 @@ def _equipment_name(message, inventory):
     return None
 
 
+def _name_for_copy(path, copy_id):
+    prefix = copy_id.split("-", 1)[0] + "-%"
+    with connect(path) as db:
+        row = db.execute("""
+            SELECT e.name FROM copies c
+            JOIN equipment e ON e.equipment_id = c.equipment_id
+            WHERE c.copy_id LIKE ? LIMIT 1
+        """, (prefix,)).fetchone()
+    return row["name"] if row else None
+
+
+def _copy_question(path, equipment_name=None, exclude_id=None):
+    with connect(path) as db:
+        rows = db.execute("""
+            SELECT c.copy_id, e.name FROM copies c
+            JOIN equipment e ON e.equipment_id = c.equipment_id
+            WHERE c.condition = 'Good' AND (? IS NULL OR e.name = ?)
+              AND c.copy_id != ?
+            ORDER BY c.copy_id
+        """, (equipment_name, equipment_name, exclude_id or "")).fetchall()
+    choices = ", ".join(f"{row['copy_id']} ({row['name']})" for row in rows)
+    if not choices:
+        return "No good-condition copies are listed."
+    example = rows[0]["copy_id"]
+    prefix, number = example.rsplit("-", 1)
+    return (f"Which copy ID? {equipment_name or 'Good'} copy IDs: {choices}. "
+            f"For example, {example} and {prefix}-{int(number):02d} mean the same copy.")
+
+
+def _copy_details(path, message, today):
+    match = COPY_PATTERN.search(message)
+    copy_id = f"{match.group(1).upper()}-{int(match.group(2))}"
+    with connect(path) as db:
+        row = db.execute("""
+            SELECT e.name, e.description, c.condition,
+                   EXISTS(SELECT 1 FROM loans l WHERE l.copy_id = c.copy_id
+                          AND l.returned_date IS NULL) AS on_loan,
+                   EXISTS(SELECT 1 FROM reservations r WHERE r.copy_id = c.copy_id
+                          AND r.status = 'active' AND r.start_date <= ?
+                          AND r.end_date >= ?) AS reserved_today
+            FROM copies c JOIN equipment e ON e.equipment_id = c.equipment_id
+            WHERE c.copy_id = ?
+        """, (today.isoformat(), today.isoformat(), copy_id)).fetchone()
+    if row is None:
+        return f"I couldn't find {copy_id}. " + _copy_question(path)
+    if row["condition"] != "Good":
+        status = "not available for lending"
+    elif row["on_loan"]:
+        status = "currently on loan"
+    elif row["reserved_today"]:
+        status = "reserved today"
+    else:
+        status = "available today"
+    return (f"{copy_id} is a {row['name']} ({row['description']}). "
+            f"Condition: {row['condition']}. Status: {status}.")
+
+
+def _member_question(path):
+    with connect(path) as db:
+        rows = db.execute("SELECT member_id FROM members ORDER BY member_id").fetchall()
+    choices = ", ".join(row["member_id"] for row in rows)
+    return (f"What is the member ID? Known IDs: {choices}. "
+            "For example, M1 and M001 mean the same member.") if choices else "No members are registered yet."
+
+
+def _recover(session_id, state, error, path):
+    """Keep valid details and ask only for the field that needs correction."""
+    slots = state["slots"]
+    reason = str(error)
+    if reason == "End date must be on or after start date.":
+        slots.pop("end", None)
+        next_step = f"Please enter an end date on or after {slots['start']}."
+    elif reason == "Use a valid date in YYYY-MM-DD format.":
+        invalid = next((key for key in ("start", "end") if key in slots
+                        and not _valid_date(slots[key])), None)
+        if invalid == "start":
+            slots.pop("start", None)
+            slots.pop("end", None)
+            next_step = "Please enter a valid start date in YYYY-MM-DD format."
+        else:
+            slots.pop("end", None)
+            next_step = "Please enter a valid end date in YYYY-MM-DD format."
+    elif reason == "Reservation start date cannot be in the past.":
+        slots.pop("start", None)
+        slots.pop("end", None)
+        next_step = "Please enter a new start date."
+    elif reason.startswith("Copy ") and reason.endswith(" does not exist."):
+        bad_copy = slots.get("copy_id", "")
+        slots["equipment_name"] = slots.get("equipment_name") or _name_for_copy(path, bad_copy)
+        slots.pop("copy_id", None)
+        next_step = _copy_question(path, slots.get("equipment_name"))
+    elif reason.startswith("Member ") and reason.endswith(" does not exist."):
+        slots.pop("member_id", None)
+        next_step = _member_question(path)
+    elif ("already on loan" in reason or "conflicting reservation" in reason
+          or "already has a reservation" in reason or "cannot be lent" in reason
+          or "cannot be reserved" in reason or "No active loan exists" in reason):
+        bad_copy = slots.get("copy_id", "")
+        slots["equipment_name"] = slots.get("equipment_name") or _name_for_copy(path, bad_copy)
+        slots.pop("copy_id", None)
+        next_step = _copy_question(path, slots.get("equipment_name"), bad_copy)
+    elif "Loan length" in reason:
+        slots.pop("days", None)
+        next_step = "Please choose a loan length between 1 and 30 days."
+    else:
+        next_step = "Please correct the request, or type 'reset' to start over."
+    _save(session_id, state, path)
+    return f"Could not complete the request: {reason} {next_step}"
+
+
+def _valid_date(value):
+    try:
+        date.fromisoformat(value)
+        return True
+    except ValueError:
+        return False
+
+
 def reply(session_id, message, path=DEFAULT_DB, today=None):
     try:
         return _reply(session_id, message, path, today)
     except sqlite3.Error:
-        return "Could not complete the request: the database is unavailable. No change was made."
+        return ("Database unavailable. The action could not be confirmed; "
+                "check the record before retrying because it may have committed.")
 
 
 def _reply(session_id, message, path, today):
@@ -104,6 +228,13 @@ def _reply(session_id, message, path, today):
     if intent == "reset":
         _save(session_id, {}, path)
         return "Request cleared. What would you like to do?"
+    if intent == "greeting":
+        return "Hello! I can help with equipment, lending, returns, and reservations. What would you like to do?"
+    if intent == "copy_info":
+        answer = _copy_details(path, message, today)
+        if state.get("intent") in {"lend", "reserve"}:
+            answer += " Your request is still open. Reply with the copy ID you want to use."
+        return answer
     if intent and intent != state.get("intent"):
         state = {"intent": intent, "slots": {}}
     elif not intent and not state:
@@ -111,6 +242,10 @@ def _reply(session_id, message, path, today):
                 "or list overdue loans. Please tell me which action you need.")
     intent = state["intent"]
     slots = _extract(message, state.setdefault("slots", {}))
+    if intent in {"reserve", "lend"} and "copy_id" not in slots:
+        name = _equipment_name(message, list_inventory(path))
+        if name:
+            slots["equipment_name"] = name
 
     try:
         if intent == "inventory":
@@ -135,13 +270,15 @@ def _reply(session_id, message, path, today):
                 for row in loans
             ))
         elif intent == "reserve":
-            missing = [("copy_id", "Which copy ID do you want to reserve?"),
-                       ("member_id", "What is the member ID?"),
+            missing = [("copy_id", _copy_question(path, slots.get("equipment_name"))),
+                       ("member_id", _member_question(path)),
                        ("start", "What start date? Use YYYY-MM-DD."),
                        ("end", "What end date? Use YYYY-MM-DD.")]
             for key, question in missing:
                 if key not in slots:
                     _save(session_id, state, path)
+                    if key == "member_id" and message.strip().upper().startswith("M"):
+                        return "I couldn't recognize that member ID. " + question
                     return question
             reservation_id = reserve(
                 slots["copy_id"], slots["member_id"], slots["start"],
@@ -152,10 +289,10 @@ def _reply(session_id, message, path, today):
         elif intent == "lend":
             if "copy_id" not in slots:
                 _save(session_id, state, path)
-                return "Which copy ID should I lend?"
+                return _copy_question(path, slots.get("equipment_name"))
             if "member_id" not in slots:
                 _save(session_id, state, path)
-                return "What is the member ID?"
+                return _member_question(path)
             loan = lend(slots["copy_id"], slots["member_id"], slots.get("days", 7), path, today)
             answer = (f"Loan {loan['loan_id']} recorded: {slots['copy_id']} lent to "
                       f"{slots['member_id']}. Due {loan['due_date']}.")
@@ -180,6 +317,6 @@ def _reply(session_id, message, path, today):
         else:
             answer = "I could not identify that action. Please rephrase your request."
     except LibraryError as error:
-        answer = f"Could not complete the request: {error}"
+        return _recover(session_id, state, error, path)
     _save(session_id, {}, path)
     return answer
