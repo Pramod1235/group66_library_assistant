@@ -1,0 +1,66 @@
+{
+  "evidence_scope": "Local Windows execution; not Prayogshala",
+  "collected_utc": "2026-12-09T21:32:37.995457+00:00",
+  "python": "3.12.0 (tags/v3.12.0:0fb18b0, Oct  2 2023, 13:03:39) [MSC v.1935 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "sqlite": "3.42.0",
+  "git_head": "cc942b76f6512d0c3bfb65555c6a3cef64d6093e",
+  "tracked_app_tests_diff": "",
+  "active_conversation": "C:\\Drives\\Documents\\MyGit\\group66_library_assistant\\app\\conversation.py",
+  "fixture_clock": "2026-01-10; overdue fixture advances to 2026-01-13",
+  "packages": {
+    "fastapi": "0.139.2",
+    "uvicorn": "0.51.0"
+  },
+  "source_sha256": {
+    "app/database.py": "0d32d16f44cf1ec4373fe69d47466e8e473ab07dbfefa3be8a95609848dc56aa",
+    "app/library.py": "75699e5afbeb1cc7dd1c9307384f5807e37ede8f68dcc4733108655f4472a73d",
+    "app/conversation.py": "494c044513ddbe154b92f279ed150a8751b0bd82fb9436c65b5f298e1f25222b",
+    "app/main.py": "e3c1d858a1e2ef6ee2e1433144ea70ad393db6d267bee70512aa0f3e23263387",
+    "app/cli.py": "76f4a344ff629f5e083d925e83dcc6bd75155f8463036db80e085b526802025d",
+    "app/demo.py": "c6a78415cc20b6893a679636242a2064e4531cee11e3e72b1da26ae451a9aba5",
+    "tests/test_library.py": "2b0bafebec56c27c03b38813d8817975af9f283e3659ad50d67d0edd30b85da5",
+    "requirements.txt": "6d371e5cf54b5591d4ddca2b34d2914127c926e89b7a40df8be844df1e53dfeb"
+  },
+  "runs": {
+    "unittest": {
+      "command": [
+        "C:\\Users\\syeed\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "output": "unittest_local.txt"
+    },
+    "demo": {
+      "command": [
+        "C:\\Users\\syeed\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "app.demo"
+      ],
+      "exit_code": 0,
+      "output": "demo_local.txt"
+    },
+    "conversation_probes": {
+      "output": "conversation_probes_local.json",
+      "checks": {
+        "CQ01_clarifies_missing_copy": true,
+        "CQ02_invalid_member_rejected": true,
+        "CQ02_complete_replacement_request_succeeds": true,
+        "CQ03_session_isolation": true,
+        "GAP01_condition_listing_supported": false,
+        "GAP02_date_only_correction_retains_context": false
+      }
+    }
+  }
+}

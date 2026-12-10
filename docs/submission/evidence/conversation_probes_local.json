@@ -1,0 +1,126 @@
+{
+  "scope": "Supplementary local probes, not a general language benchmark",
+  "records": [
+    {
+      "case": "CQ01_ambiguity",
+      "session": "ambiguous",
+      "input": "Reserve a projector",
+      "actual_reply": "Which copy ID do you want to reserve?"
+    },
+    {
+      "case": "CQ02_invalid_member",
+      "session": "invalid",
+      "input": "Lend P01-2 to M999",
+      "actual_reply": "Could not complete the request: Member M999 does not exist."
+    },
+    {
+      "case": "CQ02_fresh_request_recovery",
+      "session": "invalid",
+      "input": "Lend P01-2 to M001 for 2 days",
+      "actual_reply": "Loan 1 recorded: P01-2 lent to M001. Due 2026-01-12."
+    },
+    {
+      "case": "CQ03_session_A",
+      "session": "A",
+      "input": "Reserve R01-1",
+      "actual_reply": "What is the member ID?"
+    },
+    {
+      "case": "CQ03_session_B",
+      "session": "B",
+      "input": "Reserve D01-1",
+      "actual_reply": "What is the member ID?"
+    },
+    {
+      "case": "CQ03_session_A",
+      "session": "A",
+      "input": "M001",
+      "actual_reply": "What start date? Use YYYY-MM-DD."
+    },
+    {
+      "case": "CQ03_session_B",
+      "session": "B",
+      "input": "M002",
+      "actual_reply": "What start date? Use YYYY-MM-DD."
+    },
+    {
+      "case": "CQ03_session_A",
+      "session": "A",
+      "input": "2026-01-24",
+      "actual_reply": "What end date? Use YYYY-MM-DD."
+    },
+    {
+      "case": "CQ03_session_B",
+      "session": "B",
+      "input": "2026-01-24",
+      "actual_reply": "What end date? Use YYYY-MM-DD."
+    },
+    {
+      "case": "CQ03_session_A",
+      "session": "A",
+      "input": "2026-01-26",
+      "actual_reply": "Reservation 1 confirmed: R01-1 for M001 from 2026-01-24 to 2026-01-26."
+    },
+    {
+      "case": "CQ03_session_B",
+      "session": "B",
+      "input": "2026-01-26",
+      "actual_reply": "Reservation 2 confirmed: D01-1 for M002 from 2026-01-24 to 2026-01-26."
+    },
+    {
+      "case": "GAP01_condition_listing",
+      "session": "condition",
+      "input": "Show damaged equipment",
+      "actual_reply": "I can check inventory, reserve a copy, lend a copy, record a return, or list overdue loans. Please tell me which action you need."
+    },
+    {
+      "case": "GAP02_date_correction",
+      "session": "correction",
+      "input": "Reserve S01-1 for M001 from 2026-01-01 to 2026-01-03",
+      "actual_reply": "Could not complete the request: Reservation start date cannot be in the past."
+    },
+    {
+      "case": "GAP02_date_correction",
+      "session": "correction",
+      "input": "2026-01-24 to 2026-01-26",
+      "actual_reply": "I can check inventory, reserve a copy, lend a copy, record a return, or list overdue loans. Please tell me which action you need."
+    }
+  ],
+  "checks": {
+    "CQ01_clarifies_missing_copy": true,
+    "CQ02_invalid_member_rejected": true,
+    "CQ02_complete_replacement_request_succeeds": true,
+    "CQ03_session_isolation": true,
+    "GAP01_condition_listing_supported": false,
+    "GAP02_date_only_correction_retains_context": false
+  },
+  "loans": [
+    {
+      "loan_id": 1,
+      "copy_id": "P01-2",
+      "member_id": "M001",
+      "checkout_date": "2026-01-10",
+      "due_date": "2026-01-12",
+      "returned_date": null,
+      "return_condition": null
+    }
+  ],
+  "reservations": [
+    {
+      "reservation_id": 1,
+      "copy_id": "R01-1",
+      "member_id": "M001",
+      "start_date": "2026-01-24",
+      "end_date": "2026-01-26",
+      "status": "active"
+    },
+    {
+      "reservation_id": 2,
+      "copy_id": "D01-1",
+      "member_id": "M002",
+      "start_date": "2026-01-24",
+      "end_date": "2026-01-26",
+      "status": "active"
+    }
+  ]
+}

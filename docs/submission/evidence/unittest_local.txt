@@ -1,0 +1,15 @@
+test_cancelled_reservation_releases_dates (test_library.LibraryTests.test_cancelled_reservation_releases_dates) ... ok
+test_damaged_return_cannot_be_lent (test_library.LibraryTests.test_damaged_return_cannot_be_lent) ... ok
+test_invalid_requests_do_not_claim_success (test_library.LibraryTests.test_invalid_requests_do_not_claim_success) ... ok
+test_inventory_counts_physical_copies (test_library.LibraryTests.test_inventory_counts_physical_copies) ... ok
+test_lending_blocks_second_loan_then_return_releases_copy (test_library.LibraryTests.test_lending_blocks_second_loan_then_return_releases_copy) ... ok
+test_multiturn_reservation_remembers_details (test_library.LibraryTests.test_multiturn_reservation_remembers_details) ... ok
+test_overdue_and_not_yet_overdue (test_library.LibraryTests.test_overdue_and_not_yet_overdue) ... ok
+test_reservation_blocks_conflicting_loan (test_library.LibraryTests.test_reservation_blocks_conflicting_loan) ... ok
+test_reservation_conflict_and_nonoverlapping_dates (test_library.LibraryTests.test_reservation_conflict_and_nonoverlapping_dates) ... ok
+test_unavailable_database_is_reported (test_library.LibraryTests.test_unavailable_database_is_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.220s
+
+OK
