@@ -19,6 +19,21 @@ DAYS_PATTERN = re.compile(r"\b(\d+)\s+days?\b", re.I)
 
 
 def _intent(message):
+    """
+    Identify the user's conversational intent.
+
+    Recognizes supported requests such as:
+    - Inventory inquiry.
+    - Equipment reservation.
+    - Equipment lending.
+    - Equipment return.
+    - Reservation cancellation.
+    - Overdue inquiry.
+    - Equipment information.
+
+    Returns:
+        Identified intent or None.
+    """
     text = message.lower().strip()
     if re.fullmatch(r"(hi|hello|hey)[!.]?", text):
         return "greeting"
@@ -42,6 +57,20 @@ def _intent(message):
 
 
 def _extract(message, slots):
+    """
+    Extract entities and update conversation slots.
+
+    Supported entities include:
+    - Equipment copy ID.
+    - Member ID.
+    - Reservation dates.
+    - Loan duration.
+    - Reservation ID.
+    - Return condition.
+
+    Returns:
+        Updated conversation slot dictionary.
+    """
     copy = COPY_PATTERN.search(message)
     member = MEMBER_PATTERN.search(message)
     dates = DATE_PATTERN.findall(message)
@@ -71,6 +100,12 @@ def _extract(message, slots):
 
 
 def _save(session_id, state, path):
+    """
+    Persist pending conversation state in SQLite.
+
+    Stores session-specific state as JSON so that
+    information can be reused across conversation turns.
+    """
     with connect(path) as db:
         db.execute("""
             INSERT INTO conversation_sessions (session_id, state_json)
@@ -205,6 +240,15 @@ def _valid_date(value):
 
 
 def reply(session_id, message, path=DEFAULT_DB, today=None):
+    """
+    Process a user message within a conversation session.
+
+    Maintains session-specific context and delegates
+    request processing to the dialogue logic.
+
+    Returns:
+        Natural-language assistant response.
+    """
     try:
         return _reply(session_id, message, path, today)
     except sqlite3.Error:
