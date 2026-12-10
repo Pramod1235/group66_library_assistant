@@ -10,7 +10,7 @@
 
 | Member | Registration number | Proposed technical area | Verified commit / video evidence |
 | --- | --- | --- | --- |
-| Alluri Pramod Kumar Reddy | 2025AA05714 | Conversation and dialogue | `cc942b7` contains a nested dialogue package; confirm latest ownership and video timestamp |
+| Alluri Pramod Kumar Reddy | 2025AA05714 | Conversation and dialogue | `cc942b7` records earlier dialogue work; confirm active-file ownership and video timestamp |
 | S Syeed | 2025AA05925 | Lending and reservation rules | Member-authored commit and video timestamp pending |
 | Choudhury Bhabani Prasad | 2025AA05967 | SQLite schema and seed data | Member-authored commit and video timestamp pending |
 | Savdesh Soni | 2025AA05986 | FastAPI interface | Member-authored commit and video timestamp pending |
@@ -64,7 +64,7 @@ The example outputs below come from `python3 -m app.demo`, which uses a fresh te
 
 ![Figure 1. High-level system architecture](figures/architecture.png)
 
-**Figure 1.** The interface passes text and a session ID to the dialogue manager. The dialogue manager stores unfinished slots and invokes library rules. Library rules read or mutate SQLite. Responses are generated from validated results or explicit errors. The active entry points are the top-level `app/` files (`app/cli.py` and `app/main.py`). A separate nested `app/app/` tree exists in the repository and should be reconciled before final submission to avoid ambiguity about the executed implementation.
+**Figure 1.** The interface passes text and a session ID to the dialogue manager. The dialogue manager stores unfinished slots and invokes library rules. Library rules read or mutate SQLite. Responses are generated from validated results or explicit errors. The entry points are `app/cli.py` and `app/main.py`; the active conversation logic is `app/conversation.py`.
 
 ### 3.2 Component pipeline and recovery
 
@@ -184,7 +184,7 @@ Procedure: run `python3 -m unittest discover -s tests -v` from the project root.
 - An open loan blocks future reservations until the actual return, even if its due date is before the requested period. This conservative rule avoids promising an uncertain return.
 - Reservation choice is for one physical copy at a time; the user may need to select an ID after asking for an equipment type.
 - Demo member IDs are synthetic; there is no authentication, role control, notification service, physical handover integration, or maintenance workflow to restore a damaged copy.
-- The repository currently contains both `app/` and `app/app/`. The documented startup commands use top-level `app/`; the team should explain or reconcile the nested package before final review.
+- The earlier alternate `app/app/` package was removed because the documented startup commands and tests use `app/`. Its previous implementation remains available in Git history; the team should credit only active code it can explain and demonstrate.
 
 ## 7. Phase II extension on the same project
 
@@ -198,7 +198,7 @@ The proposed module split appears in the cover table. For full individual eviden
 
 | Member | Actual files/functions demonstrated | Technical challenge and resolution | Commit ID(s) | Video timestamp |
 | --- | --- | --- | --- | --- |
-| Alluri Pramod Kumar Reddy | Confirm actual top-level or nested dialogue code | To fill from member explanation | `cc942b7` is visible; confirm scope | To fill |
+| Alluri Pramod Kumar Reddy | Confirm actual active dialogue code in `app/conversation.py` | To fill from member explanation | `cc942b7` is visible as historical work; confirm current scope | To fill |
 | S Syeed | To verify | To fill | To fill | To fill |
 | Choudhury Bhabani Prasad | To verify | To fill | To fill | To fill |
 | Savdesh Soni | To verify | To fill | To fill | To fill |
@@ -215,7 +215,7 @@ The proposed module split appears in the cover table. For full individual eviden
 | --- | ---: | --- | --- |
 | Problem and use cases | 1 | Group 66 scope, measurable objectives, six scenarios | Faculty-approved scope confirmation |
 | Architecture and design | 2 | Two labeled architecture figures, entity diagram, pipeline, data model and decision table | Check diagram rendering in final PDF |
-| Core implementation | 4 | Runnable CLI and FastAPI code, database rules, transcript and README | Demonstrate current build in Prayogshala and reconcile duplicate package |
+| Core implementation | 4 | Runnable CLI and FastAPI code, database rules, transcript and README | Demonstrate current build in Prayogshala |
 | Tests and execution | 1 | 14 local tests, expected/actual table, negative cases and limitations | Current Prayogshala screenshots and version record |
 | Individual contribution/video | 2 | Four names and draft allocation | Four verifiable technical contributions, commits, Stream timestamps and accessible link |
 
