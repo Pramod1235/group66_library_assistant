@@ -98,11 +98,3 @@ databases and do not alter the live demo database.
 | `app/demo.py` | Reproducible scenario transcripts |
 | `tests/` | Functional and negative tests |
 | `docs/` | Design and report draft |
-
-## Before academic submission
-
-The team must review and understand the code, run it in BITS Prayogshala, capture
-real screenshots, record each member's own technical contribution and commits,
-obtain faculty approval where required, and add the GitHub and Microsoft Stream
-links. Do not use the sample names as real member identities. See the report
-draft and `CONTRIBUTIONS.md` for the remaining evidence fields.
