@@ -57,7 +57,7 @@ def list_inventory(path=DEFAULT_DB, start=None, end=None):
     return result
 
 
-def reserve(copy_id, member_id, start, end, path=DEFAULT_DB, today=None):
+def reserve(copy_id, member_id, start, end, path=DEFAULT_DB, today=None):    """    Create an equipment reservation.    Validates:    - Reservation start and end dates.    - Equipment copy and member existence.    - Equipment physical condition.    - Existing active loans.    - Overlapping reservations.    Uses an immediate database transaction to protect    the reservation validation and insertion operation.    Returns:        Newly generated reservation ID.    """
     start, end = _date(start), _date(end)
     today = _date(today or date.today())
     if start < today:
@@ -165,7 +165,7 @@ def overdue(path=DEFAULT_DB, today=None):
         """, (today.isoformat(),)).fetchall()]
 
 
-def cancel_reservation(reservation_id, path=DEFAULT_DB):
+def cancel_reservation(reservation_id, path=DEFAULT_DB):    """    Cancel an active equipment reservation.    Updates the reservation status to cancelled.    Retains the reservation record for historical tracking.    Args:        reservation_id: Reservation identifier.        path: Database location.    """
     initialize(path)
     with connect(path) as db:
         cur = db.execute("""
