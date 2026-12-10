@@ -30,7 +30,7 @@ def _copy_and_member(db, copy_id, member_id):
 
 
 def list_inventory(path=DEFAULT_DB, start=None, end=None):
-    """Count total and available copies by type for an inclusive date range."""
+    """    Retrieve equipment inventory and availability.    Calculates:    - Total physical copies per equipment category.    - Available copies for the requested date range.    - Equipment unavailable due to active loans.    - Equipment unavailable due to active reservations.    - Equipment excluded due to physical condition.    Args:        path: Database location.        start: Requested availability start date.        end: Requested availability end date.    Returns:        Dictionary containing equipment totals and availability.    """
     start = _date(start or date.today())
     end = _date(end or start)
     if end < start:
@@ -57,7 +57,7 @@ def list_inventory(path=DEFAULT_DB, start=None, end=None):
     return result
 
 
-def reserve(copy_id, member_id, start, end, path=DEFAULT_DB, today=None):
+def reserve(copy_id, member_id, start, end, path=DEFAULT_DB, today=None):    """    Create an equipment reservation.    Validates:    - Reservation start and end dates.    - Equipment copy and member existence.    - Equipment physical condition.    - Existing active loans.    - Overlapping reservations.    Uses an immediate database transaction to protect    the reservation validation and insertion operation.    Returns:        Newly generated reservation ID.    """
     start, end = _date(start), _date(end)
     today = _date(today or date.today())
     if start < today:
@@ -87,6 +87,7 @@ def reserve(copy_id, member_id, start, end, path=DEFAULT_DB, today=None):
 
 
 def lend(copy_id, member_id, days=7, path=DEFAULT_DB, today=None):
+    """    Process an equipment checkout request.    Validates:    - Equipment copy and member existence.    - Loan duration between 1 and 30 days.    - Equipment physical condition.    - Existing active loans.    - Conflicting reservations.    Creates a loan record and calculates its due date.    Returns:        Dictionary containing loan ID and due date.    """
     today = _date(today or date.today())
     try:
         days = int(days)
@@ -131,6 +132,7 @@ def lend(copy_id, member_id, days=7, path=DEFAULT_DB, today=None):
 
 
 def return_copy(copy_id, condition, path=DEFAULT_DB, today=None):
+    """    Process an equipment return.    Records the return date and physical condition.    Updates the corresponding equipment copy condition.    Supported conditions:    Good, Damaged and Under Repair.    Returns:        Dictionary containing loan ID and return condition.    """
     today = _date(today or date.today())
     condition = condition.strip().title() if isinstance(condition, str) else ""
     if condition not in {"Good", "Damaged", "Under Repair"}:
@@ -163,7 +165,7 @@ def overdue(path=DEFAULT_DB, today=None):
         """, (today.isoformat(),)).fetchall()]
 
 
-def cancel_reservation(reservation_id, path=DEFAULT_DB):
+def cancel_reservation(reservation_id, path=DEFAULT_DB):    """    Cancel an active equipment reservation.    Updates the reservation status to cancelled.    Retains the reservation record for historical tracking.    Args:        reservation_id: Reservation identifier.        path: Database location.    """
     initialize(path)
     with connect(path) as db:
         cur = db.execute("""
