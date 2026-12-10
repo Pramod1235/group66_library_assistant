@@ -1,6 +1,10 @@
-"""HTTP entry point. Run with: uvicorn app.main:app --reload"""
+"""HTTP entry point. Run with: uvicorn app.main:app --reload --port 8081"""
+
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .conversation import reply
@@ -9,6 +13,13 @@ from .library import LibraryError, list_inventory
 
 
 app = FastAPI(title="Community Library Equipment Assistant")
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 class ChatRequest(BaseModel):

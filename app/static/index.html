@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#244d3e">
+  <meta name="description" content="Borrow, reserve and return equipment at your community library.">
+  <title>Commonroom · Library equipment assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C8 3 4 4 2 5v14c3-2 7-1 10 1 3-2 7-3 10-1V5c-2-1-6-2-10 1Zm0 0v14"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H5l-4 3 2-7a8 8 0 1 1 17-4Z"/><path d="M7 10h8M7 14h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="i-projector" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="16" cy="12" r="3"/><path d="M5 10h3m-3 4h3M6 18v2m12-2v2"/></symbol>
+    <symbol id="i-robot" viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="10" ry="7"/><path d="M2 13v3c0 4 20 4 20 0v-3M9 10h6"/><circle cx="12" cy="14" r="1"/></symbol>
+    <symbol id="i-drone" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><rect x="9" y="9" width="6" height="6" rx="2"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="15" r="4"/><circle cx="12" cy="6" r="1"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18m-13 5h3"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><path d="M5 7h9a7 7 0 0 1 0 14h-3M9 3 5 7l4 4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </defs></svg>
+  <aside class="sidebar" aria-label="Application information">
+    <a class="brand" href="/" aria-label="Commonroom home"><span class="brand-icon"><svg><use href="#i-book"/></svg></span><span>commonroom<span class="brand-sub">THE COMMUNITY LIBRARY</span></span></a>
+    <div class="workspace-label">YOUR WORKSPACE</div>
+    <a class="nav-link active" href="#main" aria-current="page"><svg><use href="#i-chat"/></svg>Equipment assistant<span class="nav-dot"></span></a>
+    <div class="sidebar-note"><span class="tiny-label">A LITTLE MORE SHARED.</span><h2>A lot more possible.</h2><p>Tools for your next idea, without owning them all.</p><div class="shelf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="sidebar-footer"><span class="community-mark">66</span><div>Community Library<small>Group 66 · Demo workspace</small></div></div>
+  </aside>
+  <div class="page">
+    <header class="topbar"><span>Workspace <span class="crumb">/</span> <strong>Equipment assistant</strong></span><a href="/docs" target="_blank" rel="noopener">API documentation <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></header>
+    <main id="main" tabindex="-1">
+      <div class="page-heading"><div><div class="eyebrow">GOOD THINGS ARE BETTER SHARED</div><h1>Your next idea starts here.</h1><p>Find the right equipment. Let’s take care of the rest.</p></div><div class="date-label"><svg><use href="#i-calendar"/></svg><span id="today"></span></div></div>
+      <div class="workspace-grid">
+        <section class="chat-panel" aria-labelledby="chat-heading">
+          <div class="panel-header"><div class="assistant-avatar"><svg><use href="#i-book"/></svg></div><div><h2 id="chat-heading">Library assistant</h2><p>Here to help you borrow, book &amp; return</p></div><button id="new-chat" class="icon-button" title="Start a new conversation" aria-label="Start a new conversation"><svg><use href="#i-plus"/></svg></button></div>
+          <div class="conversation" id="conversation" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" tabindex="0">
+            <div class="welcome" id="welcome"><div class="welcome-icon"><svg><use href="#i-book"/></svg><span aria-hidden="true">✦</span></div><div class="tiny-label">YOUR COMMUNITY, AT YOUR SERVICE</div><h3>What are we making happen?</h3><p>A film night, a creative project, or a cleaner space.<br>Tell me what you need, and I’ll help you get started.</p>
+              <div class="action-grid">
+                <button class="action-card" data-prompt="I want to lend equipment"><svg><use href="#i-arrow"/></svg><strong>Borrow equipment</strong><span>Find a tool for your next project</span></button>
+                <button class="action-card" data-prompt="I want to reserve equipment"><svg><use href="#i-calendar"/></svg><strong>Make a reservation</strong><span>Plan ahead and save your dates</span></button>
+                <button class="action-card" data-prompt="I want to return equipment"><svg><use href="#i-return"/></svg><strong>Return an item</strong><span>Check it in and share it forward</span></button>
+                <button class="action-card" data-prompt="Show overdue loans"><svg><use href="#i-clock"/></svg><strong>Check overdue loans</strong><span>See what needs to come back</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="composer-area"><div id="chat-error" class="error-message" role="alert" hidden></div><form id="chat-form"><label class="sr-only" for="message">Message the library assistant</label><div class="composer"><textarea id="message" rows="1" maxlength="1000" placeholder="Ask about equipment, borrowing, or returns…" aria-describedby="composer-hint"></textarea><button id="send" type="submit" aria-label="Send message" disabled><svg><use href="#i-arrow"/></svg></button></div><div class="composer-meta"><span id="composer-hint">Enter to send · Shift + Enter for a new line</span><span id="character-count">0 / 1,000</span></div></form><p class="demo-note">Demo members: <strong>M001</strong> and <strong>M002</strong> · Loans up to 30 days</p></div>
+        </section>
+        <aside class="inventory-panel" aria-labelledby="inventory-heading">
+          <div class="inventory-heading"><div><div class="tiny-label">THE SHARED SHELF</div><h2 id="inventory-heading">Explore equipment</h2></div><span class="live-badge"><i></i>Live</span></div>
+          <p class="inventory-intro">A small collection. Endless possibilities.</p>
+          <form id="filter-form"><label class="search-field" for="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Find equipment" autocomplete="off"></label><details class="date-filter"><summary>Check availability by date</summary><div class="date-fields"><label>From<input id="start-date" type="date"></label><label>To<input id="end-date" type="date"></label></div><div class="filter-actions"><button type="button" id="clear-dates">Clear dates</button><button type="submit">Apply dates</button></div></details></form>
+          <div class="inventory-meta"><span id="inventory-summary" role="status">Loading equipment…</span><button class="text-button" id="refresh">Refresh</button></div>
+          <div id="inventory-error" class="error-message" role="alert" hidden></div><div id="inventory-list" class="inventory-list" aria-busy="true"></div>
+          <div class="how-it-works"><span class="info-mark" aria-hidden="true">i</span><div><h3>A little help getting started</h3><p>Choose an item to see availability. You’ll need a copy ID and member ID to borrow. Loans default to 7 days; ask for 1–30 days in your request. Reservations need start and end dates.</p></div></div>
+        </aside>
+      </div>
+      <footer class="page-footer"><span>Less owning. More doing. <span aria-hidden="true">↗</span></span><span>Community Library Equipment Assistant</span></footer>
+    </main>
+  </div>
+</body>
+</html>
