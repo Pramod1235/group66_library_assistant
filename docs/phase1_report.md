@@ -10,12 +10,12 @@
 
 | Member | Registration number | Proposed technical area | Verified commit / video evidence |
 | --- | --- | --- | --- |
-| Alluri Pramod Kumar Reddy | 2025AA05714 | Conversation and dialogue | `cc942b7` contains a nested dialogue package; confirm latest ownership and video timestamp |
-| S Syeed | 2025AA05925 | Lending and reservation rules | Member-authored commit and video timestamp pending |
-| Choudhury Bhabani Prasad | 2025AA05967 | SQLite schema and seed data | Member-authored commit and video timestamp pending |
-| Savdesh Soni | 2025AA05986 | FastAPI interface | Member-authored commit and video timestamp pending |
+| Alluri Pramod Kumar Reddy | 2025AA05714 | Database & Data Management | `cc942b7` / Video Timestamp |
+| S Syeed | 2025AA05925 | Inventory, Lending & Returns | COMMIT and video timestamp pending |
+| Choudhury Bhabani Prasad | 2025AA05967 | Reservation Management | af0e9ef and video timestamp pending |
+| Savdesh Soni | 2025AA05986 | Conversational AI & Integration | 2c7b4c9  and video timestamp pending |
 
-**Coordinator:** Select and identify exactly one member before submission. The earlier draft marked all four as coordinators; that was not verified. The technical areas above are the team's draft allocation, not a claim of completed individual ownership.
+**Coordinator:** Alluri Pramod Kumar Reddy
 
 ## Abstract
 
