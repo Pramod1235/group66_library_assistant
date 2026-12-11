@@ -4,14 +4,14 @@
 
 **Course:** Conversational AI (S1-26_AIMLCZG521)  
 **Assessment:** Phase I — system design and core implementation (10 marks)  
-**Report status:** Technical content reviewed against the assignment. Team verification, current Prayogshala screenshots, faculty approval evidence, video details, and the phase tag remain to be added before PDF submission.
+**Report status:** Technical content reviewed against the assignment. Members 1, 2, and 4 Prayogshala evidence is included in Section 6.3. Team verification, Member 3’s screenshot, current consolidated-suite evidence, faculty approval evidence, video details, and the phase tag remain to be completed before PDF submission.
 
 **Table 1. Team identification and proposed technical areas.**
 
 | Member | Registration number | Proposed technical area | Verified commit / video evidence |
 | --- | --- | --- | --- |
-| Alluri Pramod Kumar Reddy | 2025AA05714 | Database & Data Management | `cc942b7` / Video Timestamp |
-| S Syeed | 2025AA05925 | Inventory, Lending & Returns | COMMIT and video timestamp pending |
+| Alluri Pramod Kumar Reddy | 2025AA05714 | Database & Data Management | cc942b7 / Video Timestamp |
+| S Syeed | 2025AA05925 | Inventory, Lending & Returns | 41c0932 and video timestamp pending |
 | Choudhury Bhabani Prasad | 2025AA05967 | Reservation Management | af0e9ef and video timestamp pending |
 | Savdesh Soni | 2025AA05986 | Conversational AI & Integration | 2c7b4c9  and video timestamp pending |
 
@@ -19,7 +19,7 @@
 
 ## Abstract
 
-The project is a conversational assistant for a community library that lends shared equipment. It records individual physical copies, fictional members, loans, due dates, reservations, and return condition in SQLite. A rule-based dialogue layer recognizes supported requests, asks for missing details, and retains context across turns. The library layer validates state before writing: it rejects a second open loan, overlapping reservations, and lending of damaged copies. Staff can also find overdue loans. The implementation runs through a Python command-line interface and a FastAPI `/chat` endpoint. Phase I uses deterministic intent and slot rules rather than a pretrained language model; this choice makes inventory actions traceable and testable. The seeded data is synthetic, and no physical handover or external notification occurs.
+The project is a conversational assistant for a community library that lends shared equipment. It records individual physical copies, fictional members, loans, due dates, reservations, and return condition in SQLite. A rule-based dialogue layer recognizes supported requests, asks for missing details, and retains context across turns. The library layer validates state before writing: it rejects a second open loan, overlapping reservations, and lending of damaged copies. Staff can also find overdue loans. The implementation runs through a browser interface served by FastAPI, a Python command-line interface, and a FastAPI `/chat` endpoint. Phase I uses deterministic intent and slot rules rather than a pretrained language model; this choice makes inventory actions traceable and testable. The seeded data is synthetic, and no physical handover or external notification occurs.
 
 ## 1. Problem definition, users, scope, and objectives
 
@@ -56,7 +56,7 @@ The example outputs below come from `python3 -m app.demo`, which uses a fresh te
 | U5 — Return and record condition | On 2026-01-13: “Return C01-1 damaged” | Close the open loan, keep the return-condition record, and block later lending. | `Return recorded for C01-1. Condition: Damaged.` |
 | U6 — Complete a multi-turn request | “Reserve R01-1” → “M001” → “2026-01-24” → “2026-01-26” | Ask only for the missing member and dates; reuse `R01-1` and `M001` without repetition; create a reservation. | `Reservation 2 confirmed: R01-1 for M001...` |
 
-**Negative and edge scenarios.** Reserving `P01-1` for `M002` from 2026-01-21 to 2026-01-23 is rejected because it overlaps U2. Lending the damaged `C01-1` is rejected after U5. Automated tests additionally check a second open loan, an unknown member, an invalid date, an unavailable database, and recovery after correcting a bad end date or copy ID. Full actual messages are in `evidence/phase1_transcripts.txt`; assertions are in `tests/test_library.py`.
+**Negative and edge scenarios.** Reserving `P01-1` for `M002` from 2026-01-21 to 2026-01-23 is rejected because it overlaps U2. Lending the damaged `C01-1` is rejected after U5. Automated tests additionally check a second open loan, an unknown member, an invalid date, an unavailable database, and recovery after correcting a bad end date or copy ID. Full actual messages are in `evidence/phase1_transcripts.txt`; assertions are in `tests/test_library.py` and `tests/test_reservations.py`. Browser-asset delivery, HTTP validation, and chat-session isolation are checked in `tests/test_web.py`. All source and evidence paths in this report are relative to the repository root; figure links are relative to this report in `docs/`.
 
 ## 3. Architecture and data flow
 
@@ -64,7 +64,7 @@ The example outputs below come from `python3 -m app.demo`, which uses a fresh te
 
 ![Figure 1. High-level system architecture](figures/architecture.png)
 
-**Figure 1.** The interface passes text and a session ID to the dialogue manager. The dialogue manager stores unfinished slots and invokes library rules. Library rules read or mutate SQLite. Responses are generated from validated results or explicit errors. The entry points are `app/cli.py` and `app/main.py`; the active conversation logic is `app/conversation.py`.
+**Figure 1.** The interface passes text and a session ID to the dialogue manager. The dialogue manager stores unfinished slots and invokes library rules. Library rules read or mutate SQLite. Responses are generated from validated results or explicit errors. The entry points are `app/cli.py` and `app/main.py`; the active conversation logic is `app/conversation.py`. The web server serves `app/static/index.html` at `/` and the CSS and JavaScript under `/static`. The browser sends chat messages to `POST /chat` and fetches copy counts from `GET /inventory`.
 
 The conversation implementation is divided by responsibility: `app/nlp/parser.py` recognizes intents and extracts fields; `app/dialogue/state.py` persists unfinished requests; `app/dialogue/catalog.py` supplies copy and member information for clarification; and `app/responses/messages.py` formats replies. `app/conversation.py` remains the coordinator and preserves the public `reply()` call used by both interfaces.
 
@@ -72,7 +72,7 @@ The conversation implementation is divided by responsibility: `app/nlp/parser.py
 
 ![Figure 2. User-to-response pipeline and error recovery](figures/pipeline.png)
 
-**Figure 2.** The parser normalizes copy IDs such as `P01-01` to stored ID `P01-1` and member ID `M01` to `M001`, extracts intent and dates, and merges them with saved slots. If a field is missing, it asks a targeted question and keeps the request open. If a domain rule fails, it reports failure and preserves valid fields so the user can correct the invalid value. A question such as “what is C01-01?” is read-only and does not consume a pending lending choice.
+**Figure 2.** The parser normalizes copy IDs such as `P01-01` to stored ID `P01-1` and member ID `M01` to `M001`, extracts intent and dates, and merges them with saved slots. If a field is missing, the conversation coordinator asks a targeted question and keeps the request open through `app/dialogue/state.py`. If a domain rule fails, it reports failure and preserves valid fields so the user can correct the invalid value. A question such as “what is C01-01?” is read-only and does not consume a pending lending choice.
 
 ### 3.3 Component interfaces
 
@@ -80,12 +80,14 @@ The conversation implementation is divided by responsibility: `app/nlp/parser.py
 
 | Module or interface | Input | Output and responsibility | State effect |
 | --- | --- | --- | --- |
+| `app/static/` | Browser input and API responses | HTML, CSS, and JavaScript for chat, guided actions, inventory search, and date filtering | Calls the API; no direct database access |
+| `GET /` and `/static` in `app/main.py` | Browser requests | Serves the HTML page and static assets | Read-only |
 | `app/cli.py` | One line of user text | Calls `reply('local-demo', message)` and prints the answer | No direct SQL |
 | `POST /chat` in `app/main.py` | JSON `session_id`, `message` | Returns JSON `reply` | Delegates to dialogue and domain modules |
 | `GET /inventory` in `app/main.py` | Optional `start`, `end` dates | Returns per-type total and available counts | Read-only |
 | `app/conversation.py` | Session ID, text, optional test date | Coordinates parsing, clarification, library calls, and recovery | Delegates session writes |
 | `app/nlp/parser.py` | Text and current slots | Intent and extracted copy, member, dates, duration, and condition | No direct SQL |
-| `app/dialogue/state.py` | Session ID and pending state | Loads or saves current conversation context | Writes `conversation_sessions` |
+| `app/dialogue/state.py` | Session ID, database path, and pending state | Initializes storage when loading; loads or saves current conversation context | Reads/writes `conversation_sessions` |
 | `app/dialogue/catalog.py` | Copy/member ID and date | Describes records and offers available IDs | Read-only SQL |
 | `app/responses/messages.py` | Library results or error status | Formats user-facing answers | No direct SQL |
 | `app/library.py` | Validated copy/member IDs, dates, condition | Inventory, reserve, lend, return, overdue and cancellation rules | Reads or writes loans, reservations and copies |
@@ -109,6 +111,57 @@ After the messages “Reserve P01-1” and “M001”, the stored session state 
 
 The assistant asks for a start date, then an end date. It does not ask for the copy or member again. On a bad end date it retains the valid start and asks for a replacement. On successful completion it clears the pending request. An explicit `reset` clears it without a backend booking. The parser is intentionally limited to supported phrases and does not claim unrestricted natural-language understanding.
 
+### 3.6 Current repository and package structure
+
+The repository contains one Python application package, `app/`. Documentation, evidence, tests, setup files, and the self-contained notebook belong at the repository root. The package layout after consolidation is:
+
+```text
+group66_library_assistant/
+|-- app/
+|   |-- __init__.py
+|   |-- main.py
+|   |-- cli.py
+|   |-- conversation.py
+|   |-- database.py
+|   |-- library.py
+|   |-- demo.py
+|   |-- nlp/
+|   |   |-- __init__.py
+|   |   `-- parser.py
+|   |-- dialogue/
+|   |   |-- __init__.py
+|   |   |-- catalog.py
+|   |   `-- state.py
+|   |-- responses/
+|   |   |-- __init__.py
+|   |   `-- messages.py
+|   `-- static/
+|       |-- index.html
+|       |-- styles.css
+|       `-- app.js
+|-- docs/
+|   |-- design.md
+|   |-- phase1_report.md
+|   |-- img.png
+|   `-- figures/
+|-- evidence/
+|   |-- phase1_transcripts.txt
+|   `-- test_results.txt
+|-- tests/
+|   |-- test_library.py
+|   |-- test_reservations.py
+|   `-- test_web.py
+|-- Group_66_Community_Library_Assistant.ipynb
+|-- README.md
+|-- CONTRIBUTIONS.md
+|-- requirements.txt
+|-- STREAM_LINK.txt
+|-- .env.example
+`-- .gitignore
+```
+
+The dialogue refactor is integrated into this package: `conversation.py` coordinates `nlp`, `dialogue`, and `responses` while retaining the existing `reply()` interface. The current library rules, web entry point, static assets, and latest documentation comments are preserved. The CLI and web server share the generated root-level `community_lib.db`, whose location is resolved from `app/database.py`. The self-contained notebook instead uses `community_lib_notebook.db` in its working directory. Generated databases, virtual environments, caches, and editor settings are omitted from the tree above.
+
 ## 4. Technology selection and deployment
 
 **Table 4. Technology decisions and tradeoffs.**
@@ -119,12 +172,25 @@ The assistant asks for a start date, then an end date. It does not ask for the c
 | SQLite | Local transactional storage without a separate server | Not a multi-site production datastore |
 | Rule-based intent and slot handling | Transparent decisions for inventory actions; simple multi-turn memory | Limited phrasing; no semantic retrieval or LLM generation |
 | FastAPI and Pydantic | Typed JSON request boundary and interactive API documentation | External packages and an exposed HTTP port are needed for browser access |
-| Uvicorn | Runs the FastAPI ASGI app | Server process must be kept running during demonstration |
+| Uvicorn | Supports the optional FastAPI ASGI interface | Not required for the CLI demonstration |
 | CLI and Jupyter notebook | Easy local and Prayogshala walkthrough of the same core behavior | Notebook is a demonstration format, not the deployed API |
 
-**Deployment flow.** From the project root, install `requirements.txt`, run `python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000`, and send `POST /chat` to the server. In Prayogshala, localhost `curl` demonstrated the endpoint even when port 8000 was not exposed to the browser. The CLI runs with `python3 -m app.cli`. The database is a local file and demo seed records are added on startup. No model download, external service, API key, quantization, or inference framework is used in Phase I.
+**Local CLI execution.** Run all commands from the repository root. Python 3.10 or newer is required. On Windows, create the virtual environment and start the CLI:
 
-**Reproduction settings measured locally:** Python 3.14.2; SQLite 3.50.4; FastAPI 0.165.2; Uvicorn 0.55.0; Pydantic 2.14.4; Starlette 1.10.0. The `requirements.txt` pins FastAPI and Uvicorn. Functional tests use one request at a time, temporary SQLite databases, and a fixed test date of 2026-01-10. No latency or throughput benchmark is claimed. Record the exact Prayogshala versions separately when capturing final evidence.
+```
+cd group66_library_assistant 
+python3 -m venv .venv 
+source .venv/bin/activate 
+pip install -r requirements.txt 
+python -m app.cli
+```
+
+The CLI uses only Python's standard library; no dependency installation is required. For subsequent launches, run `.\.venv\Scripts\python.exe -m app.cli`. Type requests at the `You:` prompt, answer follow-up questions, use `reset` to clear an unfinished request, and type `quit` to exit. The CLI initializes the root-level `community_lib.db` and adds fictional seed records without resetting existing transactions.
+
+
+**Prayogshala execution.** From the repository root, use `python3 -m app.cli`. Record the actual command, Python and SQLite versions, and observed conversational inputs and replies with the final Prayogshala evidence.
+
+**Reproduction settings verified locally on 2026-12-11:** Python 3.12.0; SQLite 3.42.0; FastAPI 0.165.2; Uvicorn 0.55.0; Pydantic 2.14.4; Starlette 1.10.0; httpx 0.29.0. The root `requirements.txt` pins FastAPI and Uvicorn. Core and reservation tests use only the standard library; HTTP integration tests additionally require the web dependencies and `httpx`. Domain tests use temporary SQLite databases and a fixed test date of 2026-01-10; HTTP tests also use temporary databases, with the application's current date. No latency or throughput benchmark is claimed. Record the exact Prayogshala versions separately when capturing final evidence.
 
 ## 5. Core implementation and business rules
 
@@ -133,7 +199,7 @@ The assistant asks for a start date, then an end date. It does not ask for the c
 | Operation | Checks | Database outcome and response status |
 | --- | --- | --- |
 | Inventory | Copy condition, open loan, reservation overlap for requested dates | Read-only count; no success claim about physical handover |
-| Reserve | Existing copy/member, Good condition, future start, valid range, no open loan or overlapping active reservation | Insert active reservation and confirm ID only after commit; otherwise explicit failure |
+| Reserve | Existing copy/member, Good condition, start on or after today, valid range, no open loan or overlapping active reservation | Insert active reservation and confirm ID only after commit; otherwise explicit failure |
 | Lend | Existing copy/member, Good condition, 1–30 day loan length, no open loan or conflicting reservation | Insert open loan and due date; otherwise explicit failure |
 | Return | Existing open loan and valid condition | Set return date and condition together; damaged copy becomes unavailable |
 | Overdue | Open loan with `due_date < today` | Return list of overdue copies and member IDs; no mutation |
@@ -149,13 +215,22 @@ The API does not contact a physical checkout system. Consequently, successful me
 
 | Metric | Definition | Local result | Why it matters |
 | --- | --- | --- | --- |
-| Automated functional pass rate | Passing `unittest` cases / total cases | **14/14** | Covers core rules and error paths |
+| Automated functional pass rate | Passing `unittest` cases / total cases | **19/19; no skips** | 14 core tests, 2 reservation tests, and 3 HTTP/UI integration tests |
 | Required scenario coverage | Distinct conversational scenarios with observed output | **6 documented** in Section 2 | Exceeds the minimum five |
 | Multi-turn context retention | Test where earlier copy/member values are reused | **Passed** | Checks context-aware behavior |
 | Conflict rejection | Tests for second open loan, overlapping reservation and reservation-versus-loan | **All passed** | Prevents double booking |
 | Graceful failure | Invalid member/date and unavailable-database responses | **All passed** | Prevents crashes or false success |
 
-Procedure: run `python3 -m unittest discover -s tests -v` from the project root. Each case creates a temporary database, seeds the same five equipment types and two copies per type, performs its actions, and checks expected state or response. Run `python3 -m app.demo` for readable transcripts from a separate temporary database and fixed clock. `evidence/test_results.txt` contains the latest local test output. Deterministic pass/fail checks were used instead of a timing estimate; no performance measurement is reported.
+Procedure: install the root requirements and the optional HTTP test dependency, then run the suite from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install httpx
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m app.demo
+```
+
+On macOS/Linux, use `./.venv/bin/python`. Without the optional HTTP test dependencies, the three web tests are skipped; this must be reported rather than counted as a full pass. Each case creates a temporary database, seeds the same five equipment types and two copies per type, performs its actions, and checks expected state or response. Run `python3 -m app.demo` for readable transcripts from a separate temporary database and fixed clock. The current local suite passed all 19 tests after consolidation. `evidence/test_results.txt` still contains the earlier 14-test run and must be refreshed before submission; it does not substantiate the 19-test result. Deterministic pass/fail checks were used instead of a timing estimate; no performance measurement is reported.
 
 ### 6.2 Scenario and negative-test results
 
@@ -177,20 +252,82 @@ Procedure: run `python3 -m unittest discover -s tests -v` from the project root.
 | Unknown copy then correction | Ask for another copy; retain member | `test_lending_recovers_from_unknown_copy` passed |
 | Copy-information question during a loan | Explain item without silently selecting it | `test_copy_question_does_not_select_copy_during_lending` passed |
 | Unknown member / invalid date | No loan or reservation created | `test_invalid_requests_do_not_claim_success` passed |
+| Past, reversed, or impossible reservation dates | Reject each request without inserting a reservation | `test_invalid_dates_do_not_create_reservations` passed |
+| Same-day reservation and cancellation | Today is allowed; cancellation restores availability, retains history, and cannot be repeated | `test_same_day_reservation_and_cancellation_preserve_history` passed |
+| Browser page and static assets | HTML, CSS, and JavaScript served successfully | `test_home_and_assets_are_served` passed |
+| HTTP chat and session isolation | Multi-turn loan changes shared inventory; separate session retains independent dialogue state; return restores availability | `test_chat_flow_updates_inventory_and_isolates_sessions` passed |
+| HTTP input validation | Invalid inventory range returns an error; empty chat message returns HTTP 422 | `test_invalid_dates_and_empty_messages_are_rejected` passed |
 | Unavailable database | Graceful failure, no success claim | `test_unavailable_database_is_reported` passed |
 | Session failure after a committed loan | Do not claim that the loan was rolled back | `test_session_failure_after_commit_does_not_claim_rollback` passed |
 
 **Conversational quality.** The assistant asks for missing member and dates, retains supplied slots, and corrects invalid entries without starting from scratch. It answers a read-only item question without turning it into a loan. The supported parser still has a finite grammar; a request outside those forms receives a help response rather than a fabricated action. This is the main current quality limitation.
 
-**Prayogshala evidence still required.** Capture a current screenshot of the 14-test output, a current API request and response, at least five scenario outputs, and the multi-turn correction. Label each with date, command, expected result and actual result. The existing `docs/img.png` is an older **10-test** development screenshot and includes a browser-profile overlay; it should not be presented as evidence for the current build. The current local results above are not mislabeled as Prayogshala results.
+### 6.3 Member-wise Prayogshala execution evidence
 
-### 6.3 Known constraints and defects
+The following evidence is organized by the member order in Table 1. Members 1, 2, and 4 supplied the screenshots reproduced unchanged below. Member 3's screenshot remains a placeholder. The local 19-test result in Section 6.1 is separate from the Prayogshala results shown here.
+
+**Member 1 - Alluri Pramod Kumar Reddy (2025AA05714)**
+
+![Figure 4. Member 1 Prayogshala terminal showing 10 passing tests and a complete multi-turn CLI demo](figures/member1_prayogshala.png)
+
+**Figure 4. Member 1 - Prayogshala test and CLI demonstration evidence.** The supplied screenshot shows a JupyterLab terminal in `/workspace/group66_library_assistant`. An initial `pythom3` typo produces a command-not-found error; the corrected `python3` command runs successfully.
+
+| Evidence field | Observed detail |
+| --- | --- |
+| Test command | `python3 -m unittest discover -s tests -v` |
+| Expected test result | All tests discovered in the displayed revision pass |
+| Actual test result | `Ran 10 tests in 0.108s`; `OK` - all 10 tests passed |
+| Demonstration command | `python3 -m app.demo` |
+| Actual visible demonstration result | Projector availability 2/2; reservation confirmation; overlap rejection; camera loan and due date; overdue lookup; damaged return and rejection of a later loan; completed multi-turn reservation |
+| Multi-turn evidence | `Reserve R01-1`, `M001`, `2026-01-24`, and `2026-01-26` produce targeted follow-up questions and `Reservation 2 confirmed` |
+| Evidence scope | Documents the earlier 10-test revision and its CLI demo; does not establish execution of the current 19-test suite |
+
+**Member 2 - S Syeed (2025AA05925)**
+
+![Figure 5. Member 2 Prayogshala terminal showing test results and CLI demo outputs](figures/member2_prayogshala.png)
+
+**Figure 5. Member 2 - Prayogshala test and CLI demonstration evidence.** The supplied screenshot shows a JupyterLab terminal in `/workspace/group66_library_assistant` running `python3 -m unittest discover -s tests -v`, followed by `python3 -m app.demo`. The browser-profile panel is part of the supplied capture; it obscures some terminal text.
+
+| Evidence field | Observed detail |
+| --- | --- |
+| Test command | `python3 -m unittest discover -s tests -v` |
+| Expected test result | Discovered core tests pass; web tests may be skipped when their optional dependencies are absent |
+| Actual test result | `Ran 17 tests in 0.176s`; `OK (skipped=3)` - 14 tests passed and 3 optional web tests were skipped |
+| Demonstration command | `python3 -m app.demo` |
+| Expected demonstration result | Inventory counts, reservation confirmation, overlap rejection, lending with due date, overdue lookup, and damaged-return recording |
+| Actual visible demonstration result | Projector availability 2/2; reservation 1 confirmed; overlapping reservation rejected; camera loan due 2026-01-12; overdue camera listed on the demo clock of 2026-01-13; return recorded as Damaged |
+| Evidence scope | Supports the displayed test and demo run; does not establish a 19-test Prayogshala pass or the two additional reservation tests in the consolidated suite |
+
+The dates printed beside demo scenarios are fixed application test dates, not the screenshot capture date. A complete multi-turn correction is not visible in this capture and remains to be evidenced separately.
+
+**Member 3 - Choudhury Bhabani Prasad (2025AA05967)**
+
+> **Screenshot placeholder:** Insert Member 3's Prayogshala terminal screenshot showing the execution command and results. Add capture date, expected result, and actual result.
+
+**Member 4 - Savdesh Soni (2025AA05986)**
+
+![Figure 6. Member 4 Prayogshala terminal showing consolidated-suite results and CLI demo outputs](figures/member4_prayogshala.png)
+
+**Figure 6. Member 4 - Prayogshala test and CLI demonstration evidence.** The supplied screenshot shows an active virtual environment in a JupyterLab terminal at `/workspace/group66_library_assistant`. The browser-profile panel is part of the supplied capture and obscures some terminal text.
+
+| Evidence field | Observed detail |
+| --- | --- |
+| Test command | `python3 -m unittest discover -s tests -v` |
+| Expected test result | Core and reservation tests pass; web tests may be skipped when their optional dependencies are absent |
+| Actual test result | `Ran 19 tests in 0.148s`; `OK (skipped=3)` - 16 tests passed and 3 optional web tests were skipped |
+| Reservation regression coverage | Both invalid-date rejection and same-day reservation/cancellation-history tests are visibly marked `ok` |
+| Demonstration command | `python3 -m app.demo` |
+| Actual visible demonstration result | Projector availability 2/2; reservation confirmation; overlap rejection; camera loan due 2026-01-12; overdue camera listed; return recorded as Damaged |
+| Evidence scope | Shows discovery of the consolidated 19-test suite and passing core/reservation checks; does not establish a no-skip HTTP/UI test pass |
+
+**Remaining evidence.** Add Member 3's screenshot, a current no-skip run of the full suite, and a multi-turn correction in Prayogshala. Member 1's screenshot shows successful multi-turn completion, not correction of an invalid input. The earlier `docs/img.png` remains a separate historical development image; the member-specific supplied screenshots are used in Figures 4-6.
+
+### 6.4 Known constraints and defects
 
 - The parser uses explicit patterns, so unusual synonyms, typos and long free-form instructions may need clarification.
 - An open loan blocks future reservations until the actual return, even if its due date is before the requested period. This conservative rule avoids promising an uncertain return.
 - Reservation choice is for one physical copy at a time; the user may need to select an ID after asking for an equipment type.
 - Demo member IDs are synthetic; there is no authentication, role control, notification service, physical handover integration, or maintenance workflow to restore a damaged copy.
-- The alternate `app/app/` package was consolidated into the single active `app/` package. Its parser, dialogue helpers, session persistence, and response modules now support the documented startup commands and root tests, alongside the existing web UI and current library rules. Earlier implementations remain available in Git history; the team should credit only active code it can explain and demonstrate.
 
 ## 7. Phase II extension on the same project
 
@@ -209,7 +346,7 @@ The proposed module split appears in the cover table. For full individual eviden
 | Choudhury Bhabani Prasad | To verify | To fill | To fill | To fill |
 | Savdesh Soni | To verify | To fill | To fill | To fill |
 
-**Current verification gap.** The inspected local Git history shows commits authored under `pramod1235`; it does not yet provide separate commit evidence for all four members. The table must not be completed by attribution alone. Obtain authentic member commits and a matching four-person demonstration. The report, Git history and video must agree. This item carries **2 individually assessed marks**.
+**Current verification gap.** The local Git history includes multiple author identities. Each member must map their actual active files/functions to authentic commits and matching video timestamps; author names alone do not establish the contribution matrix. Complete the matching four-person demonstration. The report, Git history and video must agree. This item carries **2 individually assessed marks**.
 
 **Suggested video outline (adjust to actual ownership):** 0:00–2:00 problem and repository; 2:00–5:00 database and seed; 5:00–8:00 lending/reservation rules; 8:00–11:00 dialogue and multi-turn test; 11:00–14:00 FastAPI and CLI run; 14:00–17:00 negative tests, limitations and Phase II. Replace these ranges with real timestamps after recording. All four members should speak and run their own code.
 
@@ -222,7 +359,7 @@ The proposed module split appears in the cover table. For full individual eviden
 | Problem and use cases | 1 | Group 66 scope, measurable objectives, six scenarios | Faculty-approved scope confirmation |
 | Architecture and design | 2 | Two labeled architecture figures, entity diagram, pipeline, data model and decision table | Check diagram rendering in final PDF |
 | Core implementation | 4 | Runnable CLI and FastAPI code, database rules, transcript and README | Demonstrate current build in Prayogshala |
-| Tests and execution | 1 | 14 local tests, expected/actual table, negative cases and limitations | Current Prayogshala screenshots and version record |
+| Tests and execution | 1 | 19 local tests passed, expected/actual table, negative cases and limitations | Refresh saved test output; complete member placeholders and consolidated-suite Prayogshala evidence; record versions |
 | Individual contribution/video | 2 | Four names and draft allocation | Four verifiable technical contributions, commits, Stream timestamps and accessible link |
 
 **Required files and links.** Submit one report PDF named `Group_66_A1_PhaseI_Report.pdf`; a GitHub repository with readable history and tag `assignment-1`; a working Microsoft Stream institutional-access URL; the contribution matrix; screenshots, transcripts and test results; and setup commands. The README, `requirements.txt`, safe `.env.example`, source code and tests should remain in the same project repository. Complete the prescribed Taxila process and verify its deadline. No tag or Stream link was visible in the inspected local repository at the time of this draft.
@@ -231,7 +368,7 @@ The proposed module split appears in the cover table. For full individual eviden
 **Phase tag `assignment-1`:** Not yet visible locally.  
 **Microsoft Stream URL and faculty playback check:** To fill after recording.  
 **Faculty-approved project title/scope evidence:** To fill.  
-**Current Prayogshala screenshot references:** To fill after capturing the current build.  
+**Prayogshala screenshot references:** Member 1 - Figure 4 (`docs/figures/member1_prayogshala.png`); Member 2 - Figure 5 (`docs/figures/member2_prayogshala.png`); Member 4 - Figure 6 (`docs/figures/member4_prayogshala.png`); Member 3 - placeholder in Section 6.3. A full no-skip Prayogshala run remains pending.<br>
 **Coordinator:** To confirm exactly one member.  
 **Individual declaration/signatures:** To complete accurately before submission.
 
