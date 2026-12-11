@@ -366,11 +366,18 @@ databases and do not alter the live demo database.
 
 ## Project files
 
+The repository root contains the documentation, evidence, tests, and notebook.
+`app/` is the single Python application package. Run commands from the repository
+root so the CLI and web server share the same root-level `community_lib.db`.
+
 | Path | Responsibility |
 | --- | --- |
 | `app/database.py` | Schema, connections, fictional seed data |
 | `app/library.py` | Inventory, loan, return, reservation and overdue rules |
-| `app/conversation.py` | Intent recognition, slot filling and session state |
+| `app/conversation.py` | Conversation coordination, slot filling and recovery |
+| `app/nlp/parser.py` | Intent recognition and field extraction |
+| `app/dialogue/` | Session persistence and copy/member clarification |
+| `app/responses/messages.py` | Consistent assistant response wording |
 | `app/cli.py` | Local interactive interface |
 | `app/main.py` | FastAPI routes and browser UI hosting |
 | `app/static/` | Browser interface: HTML, CSS, and JavaScript |

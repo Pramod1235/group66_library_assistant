@@ -66,6 +66,8 @@ The example outputs below come from `python3 -m app.demo`, which uses a fresh te
 
 **Figure 1.** The interface passes text and a session ID to the dialogue manager. The dialogue manager stores unfinished slots and invokes library rules. Library rules read or mutate SQLite. Responses are generated from validated results or explicit errors. The entry points are `app/cli.py` and `app/main.py`; the active conversation logic is `app/conversation.py`.
 
+The conversation implementation is divided by responsibility: `app/nlp/parser.py` recognizes intents and extracts fields; `app/dialogue/state.py` persists unfinished requests; `app/dialogue/catalog.py` supplies copy and member information for clarification; and `app/responses/messages.py` formats replies. `app/conversation.py` remains the coordinator and preserves the public `reply()` call used by both interfaces.
+
 ### 3.2 Component pipeline and recovery
 
 ![Figure 2. User-to-response pipeline and error recovery](figures/pipeline.png)
@@ -81,7 +83,11 @@ The example outputs below come from `python3 -m app.demo`, which uses a fresh te
 | `app/cli.py` | One line of user text | Calls `reply('local-demo', message)` and prints the answer | No direct SQL |
 | `POST /chat` in `app/main.py` | JSON `session_id`, `message` | Returns JSON `reply` | Delegates to dialogue and domain modules |
 | `GET /inventory` in `app/main.py` | Optional `start`, `end` dates | Returns per-type total and available counts | Read-only |
-| `app/conversation.py` | Session ID, text, optional test date | Intent recognition, slot filling, clarification, and response wording | Writes pending state to `conversation_sessions` |
+| `app/conversation.py` | Session ID, text, optional test date | Coordinates parsing, clarification, library calls, and recovery | Delegates session writes |
+| `app/nlp/parser.py` | Text and current slots | Intent and extracted copy, member, dates, duration, and condition | No direct SQL |
+| `app/dialogue/state.py` | Session ID and pending state | Loads or saves current conversation context | Writes `conversation_sessions` |
+| `app/dialogue/catalog.py` | Copy/member ID and date | Describes records and offers available IDs | Read-only SQL |
+| `app/responses/messages.py` | Library results or error status | Formats user-facing answers | No direct SQL |
 | `app/library.py` | Validated copy/member IDs, dates, condition | Inventory, reserve, lend, return, overdue and cancellation rules | Reads or writes loans, reservations and copies |
 | `app/database.py` | Database path | Schema, foreign-key connection and synthetic seed | Creates tables and initial records |
 
@@ -184,7 +190,7 @@ Procedure: run `python3 -m unittest discover -s tests -v` from the project root.
 - An open loan blocks future reservations until the actual return, even if its due date is before the requested period. This conservative rule avoids promising an uncertain return.
 - Reservation choice is for one physical copy at a time; the user may need to select an ID after asking for an equipment type.
 - Demo member IDs are synthetic; there is no authentication, role control, notification service, physical handover integration, or maintenance workflow to restore a damaged copy.
-- The earlier alternate `app/app/` package was removed because the documented startup commands and tests use `app/`. Its previous implementation remains available in Git history; the team should credit only active code it can explain and demonstrate.
+- The alternate `app/app/` package was consolidated into the single active `app/` package. Its parser, dialogue helpers, session persistence, and response modules now support the documented startup commands and root tests, alongside the existing web UI and current library rules. Earlier implementations remain available in Git history; the team should credit only active code it can explain and demonstrate.
 
 ## 7. Phase II extension on the same project
 

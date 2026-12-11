@@ -10,6 +10,21 @@ DAYS_PATTERN = re.compile(r"\b(\d+)\s+days?\b", re.I)
 
 
 def _intent(message):
+    """
+    Identify the user's conversational intent.
+
+    Recognizes supported requests such as:
+    - Inventory inquiry.
+    - Equipment reservation.
+    - Equipment lending.
+    - Equipment return.
+    - Reservation cancellation.
+    - Overdue inquiry.
+    - Equipment information.
+
+    Returns:
+        Identified intent or None.
+    """
     text = message.lower().strip()
     if re.fullmatch(r"(hi|hello|hey)[!.]?", text):
         return "greeting"
@@ -32,6 +47,20 @@ def _intent(message):
     return None
 
 def _extract(message, slots):
+    """
+    Extract entities and update conversation slots.
+
+    Supported entities include:
+    - Equipment copy ID.
+    - Member ID.
+    - Reservation dates.
+    - Loan duration.
+    - Reservation ID.
+    - Return condition.
+
+    Returns:
+        Updated conversation slot dictionary.
+    """
     copy = COPY_PATTERN.search(message)
     member = MEMBER_PATTERN.search(message)
     dates = DATE_PATTERN.findall(message)

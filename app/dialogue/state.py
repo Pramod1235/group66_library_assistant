@@ -16,6 +16,11 @@ def load(session_id, path):
 
 
 def save(session_id, state, path):
+    """Persist pending conversation state in SQLite.
+
+    Stores session-specific state as JSON so that
+    information can be reused across conversation turns.
+    """
     with connect(path) as db:
         db.execute("""
             INSERT INTO conversation_sessions (session_id, state_json)
