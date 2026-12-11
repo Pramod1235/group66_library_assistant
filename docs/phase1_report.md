@@ -10,10 +10,10 @@
 
 | Member | Registration number | Proposed technical area | Verified commit / video evidence |
 | --- | --- | --- | --- |
-| Alluri Pramod Kumar Reddy | 2025AA05714 | Database & Data Management | cc942b7 / Video Timestamp |
-| S Syeed | 2025AA05925 | Inventory, Lending & Returns | 41c0932 and video timestamp pending |
+| Alluri Pramod Kumar Reddy | 2025AA05714 | Database & Data Management | cc942b7 / Video Timestamp|
+| S Syeed | 2025AA05925 | Inventory, Lending & Returns | ec13f28 and video timestamp pending |
 | Choudhury Bhabani Prasad | 2025AA05967 | Reservation Management | af0e9ef and video timestamp pending |
-| Savdesh Soni | 2025AA05986 | Conversational AI & Integration | 2c7b4c9  and video timestamp pending |
+| Savdesh Soni | 2025AA05986 | Conversational AI & Integration | 2c7b4c9 and video timestamp pending |
 
 **Coordinator:** Alluri Pramod Kumar Reddy
 
@@ -282,11 +282,28 @@ The following evidence is organized by the member order in Table 1. Members 1, 2
 | Multi-turn evidence | `Reserve R01-1`, `M001`, `2026-01-24`, and `2026-01-26` produce targeted follow-up questions and `Reservation 2 confirmed` |
 | Evidence scope | Documents the earlier 10-test revision and its CLI demo; does not establish execution of the current 19-test suite |
 
+**Member 1 - Interactive CLI execution**
+
+![Figure 5. Member 1 Prayogshala interactive CLI showing loan conflict recovery and completed returns](figures/member1_prayogshala_cli.png)
+
+**Figure 5. Member 1 - Interactive CLI evidence.** The supplied screenshot shows `python -m app.cli` running at `/workspace/group66_library_assistant`. Earlier virtual-environment creation and activation attempts report missing files, but the CLI subsequently starts using the available Python interpreter. The original browser-profile panel obscures part of the terminal.
+
+| CLI interaction | Actual visible behavior |
+| --- | --- |
+| Startup and greeting | The CLI displays its welcome message and responds to `hi` with the supported actions |
+| Copy-ID normalization and loan conflict | After `lend`, `C01-01`, and `M001`, the assistant identifies stored copy `C01-1`, rejects it because it is already on loan, and offers `C01-2` |
+| Multi-turn recovery | The user replies `C01-02` without repeating the member; the assistant confirms `Loan 2 recorded: C01-2 lent to M001. Due 2026-12-17.` |
+| Unsupported phrasing and clarification | `returns` receives a help response; `return` starts the supported return flow and asks for the copy ID and condition |
+| Completed returns | `C01-01` and `C01-02`, each followed by `Good`, produce explicit return confirmations for `C01-1` and `C01-2` |
+| Lending after return | A new `lend` request for `C01-01` and `M001` succeeds as loan 3, demonstrating that the returned copy can be lent again |
+| Final completed return | Returning `C01-01` with `good` produces `Return recorded for C01-1. Condition: Good.` |
+| Evidence scope | Demonstrates interactive slot filling, recovery from an unavailable copy while retaining the member, copy-ID normalization, and completed loan/return transactions |
+
 **Member 2 - S Syeed (2025AA05925)**
 
-![Figure 5. Member 2 Prayogshala terminal showing test results and CLI demo outputs](figures/member2_prayogshala.png)
+![Figure 6. Member 2 Prayogshala terminal showing test results and CLI demo outputs](figures/member2_prayogshala.png)
 
-**Figure 5. Member 2 - Prayogshala test and CLI demonstration evidence.** The supplied screenshot shows a JupyterLab terminal in `/workspace/group66_library_assistant` running `python3 -m unittest discover -s tests -v`, followed by `python3 -m app.demo`. The browser-profile panel is part of the supplied capture; it obscures some terminal text.
+**Figure 6. Member 2 - Prayogshala test and CLI demonstration evidence.** The supplied screenshot shows a JupyterLab terminal in `/workspace/group66_library_assistant` running `python3 -m unittest discover -s tests -v`, followed by `python3 -m app.demo`. The browser-profile panel is part of the supplied capture; it obscures some terminal text.
 
 | Evidence field | Observed detail |
 | --- | --- |
@@ -300,15 +317,33 @@ The following evidence is organized by the member order in Table 1. Members 1, 2
 
 The dates printed beside demo scenarios are fixed application test dates, not the screenshot capture date. A complete multi-turn correction is not visible in this capture and remains to be evidenced separately.
 
+**Member 2 - Interactive CLI execution**
+
+![Figure 7. Member 2 Prayogshala interactive CLI showing lending, inventory, overdue lookup, and return clarification](figures/member2_prayogshala_cli.png)
+
+**Figure 7. Member 2 - Interactive CLI evidence.** This separate screenshot shows the assistant running through `python -m app.cli` in an active virtual environment at `/workspace/group66_library_assistant`. It supplements the test and scripted-demo evidence in Figure 6 with user-entered requests and follow-up replies. The original browser-profile panel remains in the supplied image and obscures some terminal text.
+
+| CLI interaction | Actual visible behavior |
+| --- | --- |
+| Startup and greeting | The assistant displays the CLI welcome message and responds to `Hi` with supported equipment, lending, return, and reservation actions |
+| Multi-turn drone lending | The user supplies `Drone`, `D01-1`, and `M001` across turns; the assistant narrows the copy choices, asks for the member ID, and confirms `Loan 3 recorded: D01-1 lent to M001. Due 2026-12-18.` |
+| Inventory query | `show me inventory` reports counts including Drone 1/2 available after the drone loan |
+| Speaker lending | `I want to lend speaker`, followed by `S01-2` and `M002`, produces `Loan 4 recorded: S01-2 lent to M002. Due 2026-12-18.` |
+| Unsupported phrasing | `what are equipments with M002` receives a supported-actions help response rather than a fabricated member-equipment listing |
+| Updated inventory | `check inventory` reports Projector 1/2, Camera 2/2, Cleaning robot 2/2, Drone 1/2, and Speakers 1/2 available |
+| Overdue lookup | `list overdue loans` returns `No overdue loans.` |
+| Return clarification | `record a return` asks for a copy ID; equipment-name replies keep that question open. After `S01-2`, the assistant asks for Good, Damaged, or Under repair |
+| Evidence boundary | The capture ends at the condition question. It shows the return conversation in progress, not a completed return transaction |
+
 **Member 3 - Choudhury Bhabani Prasad (2025AA05967)**
 
 > **Screenshot placeholder:** Insert Member 3's Prayogshala terminal screenshot showing the execution command and results. Add capture date, expected result, and actual result.
 
 **Member 4 - Savdesh Soni (2025AA05986)**
 
-![Figure 6. Member 4 Prayogshala terminal showing consolidated-suite results and CLI demo outputs](figures/member4_prayogshala.png)
+![Figure 8. Member 4 Prayogshala terminal showing consolidated-suite results and CLI demo outputs](figures/member4_prayogshala.png)
 
-**Figure 6. Member 4 - Prayogshala test and CLI demonstration evidence.** The supplied screenshot shows an active virtual environment in a JupyterLab terminal at `/workspace/group66_library_assistant`. The browser-profile panel is part of the supplied capture and obscures some terminal text.
+**Figure 8. Member 4 - Prayogshala test and CLI demonstration evidence.** The supplied screenshot shows an active virtual environment in a JupyterLab terminal at `/workspace/group66_library_assistant`. The browser-profile panel is part of the supplied capture and obscures some terminal text.
 
 | Evidence field | Observed detail |
 | --- | --- |
@@ -320,7 +355,24 @@ The dates printed beside demo scenarios are fixed application test dates, not th
 | Actual visible demonstration result | Projector availability 2/2; reservation confirmation; overlap rejection; camera loan due 2026-01-12; overdue camera listed; return recorded as Damaged |
 | Evidence scope | Shows discovery of the consolidated 19-test suite and passing core/reservation checks; does not establish a no-skip HTTP/UI test pass |
 
-**Remaining evidence.** Add Member 3's screenshot, a current no-skip run of the full suite, and a multi-turn correction in Prayogshala. Member 1's screenshot shows successful multi-turn completion, not correction of an invalid input. The earlier `docs/img.png` remains a separate historical development image; the member-specific supplied screenshots are used in Figures 4-6.
+**Member 4 - Interactive CLI execution**
+
+![Figure 9. Member 4 Prayogshala interactive CLI showing reservation confirmation and overlap rejection](figures/member4_prayogshala_cli.png)
+
+**Figure 9. Member 4 - Interactive CLI evidence.** The supplied screenshot shows `python -m app.cli` running in an active virtual environment at `/workspace/group66_library_assistant`. It supplements Member 4's test evidence in Figure 8 with a user-driven reservation conversation. The original browser-profile panel obscures part of the terminal.
+
+| CLI interaction | Actual visible behavior |
+| --- | --- |
+| Greeting and supported-action guidance | `Hello` receives a greeting; `equipment` receives the supported-actions help response |
+| Initial inventory | `inventory` reports 2/2 available for Projector, Camera, Cleaning robot, Drone, and Speakers |
+| Multi-turn reservation | `reserve`, `Camera`, `C01-1`, `M001`, `2026-12-11`, and `2026-12-31` produce equipment-specific choices and targeted member/date questions |
+| Reservation confirmation | `Reservation 1 confirmed: C01-1 for M001 from 2026-12-11 to 2026-12-31.` |
+| Subsequent inventory | The next unfiltered `inventory` reply visibly still reports Camera 2/2; this capture does not establish the server clock or a date-filtered availability result for the reservation period |
+| Overlapping reservation | A second request for `C01-1`, member `M002`, and the same dates is rejected because the copy already has a reservation in that period |
+| Conflict clarification | The assistant offers `C01-2` as an alternative Camera copy and asks which copy ID to use |
+| Evidence boundary | The second request ends awaiting an alternative copy. No second reservation confirmation is shown |
+
+**Remaining evidence.** Add Member 3's screenshot and a current no-skip run of the full suite in Prayogshala. Member 1's interactive CLI evidence in Figure 5 demonstrates correction of an unavailable-copy request while retaining the member, followed by successful lending and returns. Member 4's Figure 9 shows overlap rejection and an alternative-copy prompt. The earlier `docs/img.png` remains a separate historical development image; the member-specific supplied screenshots are used in Figures 4-9.
 
 ### 6.4 Known constraints and defects
 
@@ -333,22 +385,33 @@ The dates printed beside demo scenarios are fixed application test dates, not th
 
 The proposed Phase II work is richer conversational reservation handling, usage analytics, retrieval over maintenance history, and controlled notification tools. The same repository and project identity should continue. Any external notification or approval action should be clearly gated and audited. **Faculty approval is required before Phase II implementation.**
 
-## 8. Member-owned work and demonstration evidence
+## 8. Member responsibilities, contribution evidence, and recording plan
 
-The proposed module split appears in the cover table. For full individual evidence, each person must identify their actual files/functions, give commit IDs, explain one design choice and technical challenge, and execute their own component in the 12–20 minute Microsoft Stream recording. The four-person matrix below must be completed from real repository and video evidence.
+The responsibilities below follow the team's updated allocation and supplied recording outline. They identify the active files and functions each member will explain and execute. Only the four commit references specified in the team's supplied table are used. Commit descriptions reflect the inspected Git changes; a responsibility assignment does not imply sole authorship of every listed function. The current package paths are used throughout.
 
-**Table 8. Individual technical contribution evidence to complete from actual work.**
+**Table 8. Individual module responsibilities and technical contribution evidence.**
 
-| Member | Actual files/functions demonstrated | Technical challenge and resolution | Commit ID(s) | Video timestamp |
+| Member | Files/functions for demonstration and responsibility | Technical challenge and implemented resolution | Commit ID(s) and verified scope | Video timestamp |
 | --- | --- | --- | --- | --- |
-| Alluri Pramod Kumar Reddy | Confirm actual active dialogue code in `app/conversation.py` | To fill from member explanation | `cc942b7` is visible as historical work; confirm current scope | To fill |
-| S Syeed | To verify | To fill | To fill | To fill |
-| Choudhury Bhabani Prasad | To verify | To fill | To fill | To fill |
-| Savdesh Soni | To verify | To fill | To fill | To fill |
+| Member 1 - Alluri Pramod Kumar Reddy (2025AA05714) | **Database and Data Management:** `app/database.py` - `connect()`, `initialize()`, `seed_demo()`, and `DEFAULT_DB`. Explain equipment/copy separation, six SQLite tables, foreign keys, condition/status checks, the partial unique index for open loans, transaction commit/rollback, and repeatable fictional seed data. | Preserve referential integrity and prevent multiple open loans for one copy. Enable foreign keys on each connection, use commit/rollback handling, enforce the partial unique index, and seed with `INSERT OR IGNORE`. | `cc942b7` - the team-selected contribution reference for Member 1. The commit concerns historical dialogue work; the database responsibility follows the team allocation. | Actual timestamp pending; planned **00:45-05:15** |
+| Member 2 - S Syeed (2025AA05925) | **Inventory, Lending and Returns:** `app/library.py` - `list_inventory()`, `lend()`, `return_copy()`, `overdue()`, with `_date()` and `_copy_and_member()` as shared helpers. Explain date-range availability, 1-30 day loans, due dates, condition restrictions, conflicting loans/reservations, reservation fulfillment, and overdue queries. Use `app/demo.py` and the lending/return tests in `tests/test_library.py` as execution support. | A returned item must not become available when damaged. Update the loan's return details and the copy condition in one transaction; inventory excludes damaged or under-repair copies and copies blocked by loans/reservations. | `ec13f28` - package consolidation preserving the current inventory, lending, return, and dialogue behavior. | Actual timestamp pending; planned **05:15-09:45** |
+| Member 3 - Choudhury Bhabani Prasad (2025AA05967) | **Reservation Management and Conflict Prevention:** `app/library.py` - `reserve()` and `cancel_reservation()`, reservation overlap queries, inclusive dates, and active/cancelled status transitions. Explain shared validation helpers, availability effects, and coordination with lending. Demonstrate `tests/test_reservations.py` and the reservation/conflict cases in `tests/test_library.py`. | Reject invalid dates and overlapping bookings while retaining cancellation history. Validate start on/after today and end on/after start, use `BEGIN IMMEDIATE` for conflict-check/write operations, apply inclusive overlap checks, and update status instead of deleting cancelled reservations. | `af0e9ef` - reservation and cancellation documentation in `app/library.py`. | Actual timestamp pending; planned **09:45-14:15** |
+| Member 4 - Savdesh Soni (2025AA05986) | **Conversational AI and Application Integration:** `app/conversation.py` - `reply()`, `_reply()`, `_recover()`, `_save()`; `app/nlp/parser.py` - `_intent()` and `_extract()`; `app/dialogue/state.py` - `load()` and `save()`; `app/dialogue/catalog.py`; `app/responses/messages.py`. Explain CLI integration through `app/cli.py`, optional API boundaries in `app/main.py`, and execution of the root test suite and `app/demo.py`. | Retain copy/member/date slots across turns and allow correction without losing valid context. Persist session-specific JSON in SQLite, ask targeted questions, recover from domain errors, and report uncertainty if a session write fails after a domain transaction committed. | `2c7b4c9` documents intent recognition, extraction, state persistence, and `reply()`. Those comments remain in the corresponding active modules after consolidation. The assigned integration/testing scope is broader than this documentation commit. | Actual timestamp pending; planned **14:15-18:45** |
 
-**Current verification gap.** The local Git history includes multiple author identities. Each member must map their actual active files/functions to authentic commits and matching video timestamps; author names alone do not establish the contribution matrix. Complete the matching four-person demonstration. The report, Git history and video must agree. This item carries **2 individually assessed marks**.
+**Evidence mapping.** Members 1 and 2 explain different database and business-rule responsibilities; Members 2 and 3 share `app/library.py` at the function level rather than claiming the entire file independently. Member 4 explains how the conversational layer invokes those operations. Figures 4-9 provide the supplied execution evidence for Members 1, 2, and 4; Member 3's screenshot remains pending. The recording must show each member explaining and executing their assigned functions. Replace planned windows with actual playback timestamps after recording and link the accessible Microsoft Stream video. This item carries **2 individually assessed marks**.
 
-**Suggested video outline (adjust to actual ownership):** 0:00–2:00 problem and repository; 2:00–5:00 database and seed; 5:00–8:00 lending/reservation rules; 8:00–11:00 dialogue and multi-turn test; 11:00–14:00 FastAPI and CLI run; 14:00–17:00 negative tests, limitations and Phase II. Replace these ranges with real timestamps after recording. All four members should speak and run their own code.
+**Recording order from the supplied outline.** Target duration: **19 minutes 15 seconds**, with **4 minutes 30 seconds** per member. These are planned timings, not completed-recording evidence.
+
+| Planned time | Presenter | Technical focus and execution |
+| --- | --- | --- |
+| 00:00-00:45 | Coordinator - Alluri Pramod Kumar Reddy | Project title, Group 66, problem, repository, and four-module allocation |
+| 00:45-05:15 | Member 1 - Alluri Pramod Kumar Reddy | Database schema, connections, integrity constraints, seed data, and CLI inventory verification |
+| 05:15-09:45 | Member 2 - S Syeed | Inventory, lending, due dates, return conditions, overdue lookup, and reproducible damaged-return demonstration |
+| 09:45-14:15 | Member 3 - Choudhury Bhabani Prasad | Reservation date validation, overlapping booking rejection, cancellation, and reservation tests |
+| 14:15-18:45 | Member 4 - Savdesh Soni | Current parser/dialogue module paths, multi-turn CLI reservation, recovery, interface boundaries, and automated tests |
+| 18:45-19:15 | Coordinator - Alluri Pramod Kumar Reddy | Results, remaining limitations, and proposed Phase II work |
+
+**Recording commands.** Run the CLI from the repository root with `python3 -m app.cli` in Prayogshala. Use `python3 -m app.demo` for fixed-clock scenarios and `python3 -m unittest discover -s tests -v` for automated checks. The supplied script's older 14-test total must be replaced by the current suite's **19 discovered tests**; report passed and skipped counts exactly as shown by the recording environment. Open `app/nlp/parser.py` for `_intent()` and `_extract()`, and `app/dialogue/state.py` for persisted state, rather than showing their old locations inside the monolithic conversation file. Use reservation dates on or after the demonstration date for live CLI requests.
 
 ## 9. Submission package and rubric readiness
 
@@ -368,7 +431,7 @@ The proposed module split appears in the cover table. For full individual eviden
 **Phase tag `assignment-1`:** Not yet visible locally.  
 **Microsoft Stream URL and faculty playback check:** To fill after recording.  
 **Faculty-approved project title/scope evidence:** To fill.  
-**Prayogshala screenshot references:** Member 1 - Figure 4 (`docs/figures/member1_prayogshala.png`); Member 2 - Figure 5 (`docs/figures/member2_prayogshala.png`); Member 4 - Figure 6 (`docs/figures/member4_prayogshala.png`); Member 3 - placeholder in Section 6.3. A full no-skip Prayogshala run remains pending.<br>
+**Prayogshala screenshot references:** Member 1 - Figure 4, test/demo (`docs/figures/member1_prayogshala.png`), and Figure 5, interactive CLI (`docs/figures/member1_prayogshala_cli.png`); Member 2 - Figure 6, test/demo (`docs/figures/member2_prayogshala.png`), and Figure 7, interactive CLI (`docs/figures/member2_prayogshala_cli.png`); Member 4 - Figure 8, test/demo (`docs/figures/member4_prayogshala.png`), and Figure 9, interactive CLI (`docs/figures/member4_prayogshala_cli.png`); Member 3 - placeholder in Section 6.3. A full no-skip Prayogshala run remains pending.<br>
 **Coordinator:** To confirm exactly one member.  
 **Individual declaration/signatures:** To complete accurately before submission.
 
