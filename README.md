@@ -4,6 +4,21 @@ A small conversational application for lending shared library equipment. It keep
 individual copy records, blocks conflicting loans and reservations, records return
 condition, and reports overdue loans. The included data is fictional.
 
+## Project purpose
+
+This Phase I prototype helps community-library lending-desk staff manage individual
+physical equipment copies. Staff can check availability, reserve a copy, record a
+loan or return, and identify overdue items through a conversational CLI. It aims
+to prevent double booking and keep damaged equipment unavailable. All member and
+equipment records are fictional; confirmations describe database changes, not a
+physical handover.
+
+## Phase I project status
+
+The package is consolidated into one `app/` directory. The CLI and business rules are implemented, and the report records **19 local tests passed with no skips**. Prayogshala test/scripted-demo and interactive CLI screenshots are included for Members 1, 2, and 4; Member 3 remains a placeholder. The supplied Prayogshala captures are separate from the local no-skip result.
+
+The project remains a submission draft. Remaining work includes Member 3's evidence, a no-skip Prayogshala suite run, refreshed saved test output, the four-person recording, faculty approval evidence, declarations/signatures, the final PDF, and the `assignment-1` tag. The tag is not currently visible locally, and `STREAM_LINK.txt` remains a placeholder. See the [Phase I report](docs/phase1_report.md) for the detailed readiness audit.
+
 ## What works
 
 - Inventory counts by equipment type and date range
@@ -18,15 +33,74 @@ The conversational layer uses explicit intent patterns and slot filling. It does
 not call an LLM or an external service. The rules and limitations are described
 in [docs/design.md](docs/design.md).
 
-## Requirements
+## Architecture
 
-- Python **3.10 or newer** and pip.
+Requests pass through one shared application package:
+
+```mermaid
+flowchart LR
+    User[Library staff] --> CLI[app/cli.py]
+    CLI --> Conversation[app/conversation.py]
+    Conversation --> Parser[app/nlp/parser.py]
+    Conversation <--> State[app/dialogue/state.py]
+    Conversation --> Catalog[app/dialogue/catalog.py]
+    Conversation --> Rules[app/library.py]
+    Rules <--> DB[(SQLite: community_lib.db)]
+    State <--> DB
+    Catalog --> DB
+    Conversation --> Messages[app/responses/messages.py]
+    Messages --> CLI
+```
+
+`conversation.reply()` identifies the intent using the parser, merges extracted
+fields with saved session slots, and asks for missing information. Once the
+request is complete, library rules validate it and execute the database operation.
+The coordinator formats the result or a failure reply and clears completed state.
+Valid fields remain available when a request needs correction.
+
+`app/database.py` defines the schema, connection/transaction handling, and seed
+data. SQLite stores equipment types, physical copies, members, loans,
+reservations, and conversation sessions. Foreign keys, a unique index for open
+loans, and transactional conflict checks protect record consistency. The optional
+FastAPI adapter and static assets remain in the repository; the run instructions
+below use the CLI.
+
+## Prerequisites
+
+- Python **3.10 or newer** with SQLite support (included in standard Python builds).
+- A terminal and permission to write the project database in the checkout.
+- Git to clone the repository, or an extracted copy of the project.
+- pip is needed only for the optional HTTP integration test dependencies.
 - No browser, API key, or external database is required for the CLI.
 - The CLI, core library tests, and notebook use Python's standard library.
   HTTP integration tests additionally need the web dependencies and `httpx`.
 
 Run commands from the project root: the directory containing `README.md`,
 `requirements.txt`, and the `app` folder.
+
+## Setup and installation
+
+Clone the repository, or open an existing checkout:
+
+```powershell
+git clone https://github.com/Pramod1235/group66_library_assistant.git
+cd group66_library_assistant
+```
+
+If the repository is already present, change to its root instead of cloning it
+again. Create the virtual environment with the platform-specific commands below.
+The CLI requires **no third-party package installation**, `.env` configuration,
+or separate database setup. It initializes and seeds SQLite on first launch.
+
+To install dependencies for the optional HTTP integration tests on Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install httpx
+```
+
+On macOS/Linux, use `./.venv/bin/python -m pip` with the same install arguments.
+These installation steps require the virtual environment to have been created.
 
 ## Run the command-line application
 
@@ -99,6 +173,50 @@ Loans default to **7 days** if no duration is specified; explicitly request
 **1–30 days** to choose another duration. Return conditions are `Good`, `Damaged`,
 or `Under repair`. Damaged items and items under repair cannot be lent or reserved.
 
+## Expected input and output
+
+Enter one request per line at the `You:` prompt. The following exchange is
+expected on a freshly seeded database with no loans or reservations:
+
+```text
+You: Hi
+Assistant: Hello! I can help with equipment, lending, returns, and reservations. What would you like to do?
+You: What is C01-01?
+Assistant: C01-1 is a Camera (Digital camera). Condition: Good. Status: available today.
+You: Show overdue loans
+Assistant: No overdue loans.
+```
+
+For a multi-turn loan, enter `lend`, then a copy ID such as `C01-1`, then a member
+ID such as `M001`. The assistant first asks for the copy and member, then confirms
+the loan ID, normalized copy ID, borrower, and due date. The default due date is
+seven days after the execution date. Existing transactions can cause a conflict
+reply instead of confirmation; restarting the CLI preserves those transactions.
+
+For a repeatable example independent of today's date and the live database, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.demo
+```
+
+The fixed-clock demo includes these actual request/reply pairs (excerpt):
+
+```text
+[inventory; clock=2026-01-10] User: How many projectors are available?
+Assistant: Projector: 2 available out of 2 total for 2026-01-10 to 2026-01-10.
+
+[lending; clock=2026-01-10] User: Lend C01-1 to M001 for 2 days
+Assistant: Loan 1 recorded: C01-1 lent to M001. Due 2026-01-12.
+
+[return; clock=2026-01-13] User: Return C01-1 damaged
+Assistant: Return recorded for C01-1. Condition: Damaged.
+```
+
+For invalid IDs, dates, or conflicting bookings, expect `Could not complete the
+request:` followed by the reason and, where supported, a correction prompt.
+A storage error reports that the outcome could not be confirmed; check the record
+before retrying because a domain action may already have committed.
+
 ## Troubleshooting startup
 
 | Symptom | What to do |
@@ -119,13 +237,17 @@ a temporary database so they do not change notebook application data.
 ## Tests and reproducible demonstration
 
 ```powershell
-python -m unittest discover -s tests -v
-python -m app.demo
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m app.demo
 ```
 
-Use `python3` on macOS / Linux, or the virtual environment's Python executable
-if you followed the CLI setup. Core tests run without third-party packages.
+On macOS/Linux, use `./.venv/bin/python` with the same arguments. The current suite contains 14 core tests,
+2 reservation tests, and 3 HTTP integration tests. Core and reservation tests
+run without third-party packages.
 Web integration tests are skipped when their optional dependencies are absent.
+With all dependencies installed, the expected summary is `Ran 19 tests` and `OK`
+with no skips. Without the web dependencies, expect 16 passes and 3 skipped tests;
+`OK (skipped=3)` is not a full 19-test pass.
 To include those checks in the Windows virtual environment:
 
 ```powershell
@@ -138,6 +260,54 @@ To include those checks in the Windows virtual environment:
 so its output is repeatable. The actual local run is saved in
 `evidence/phase1_transcripts.txt`. The automated tests use isolated temporary
 databases and do not alter the live demo database.
+
+## Limitations
+
+- The deterministic parser supports a finite set of phrases. Synonyms, spelling
+  errors, and requests such as listing all equipment held by one member may
+  receive a help response.
+- Each CLI session has one pending request. `reset` clears that request; it does
+  not undo a committed loan or cancel a reservation.
+- Reservations select one physical copy at a time and use inclusive dates. An
+  open loan blocks new reservations until the actual return, even after its due
+  date, so future availability is deliberately conservative.
+- Damaged and under-repair copies cannot be lent or reserved. There is no
+  maintenance workflow to restore their condition through the conversation.
+- This is a local SQLite prototype with synthetic members and no authentication,
+  staff roles, notifications, payment, or physical checkout integration. It has
+  not been evaluated as a production or multi-site service.
+- The notebook has a separate database and self-contained implementation; its
+  records are not synchronized with the CLI database.
+
+## Team ownership
+
+| Member | Responsibility | Selected commit | Planned recording window |
+| --- | --- | --- | --- |
+| Alluri Pramod Kumar Reddy - 2025AA05714 | Database and Data Management | `cc942b7` | 00:45-05:15 |
+| S Syeed - 2025AA05925 | Inventory, Lending and Returns | `ec13f28` | 05:15-09:45 |
+| Choudhury Bhabani Prasad - 2025AA05967 | Reservation Management and Conflict Prevention | `af0e9ef` | 09:45-14:15 |
+| Savdesh Soni - 2025AA05986 | Conversational AI and Application Integration | `2c7b4c9` | 14:15-18:45 |
+
+Coordinator: **Alluri Pramod Kumar Reddy**. The recording target is **19:15**; actual video timestamps and the verified Stream URL remain pending. The selected commits are team contribution references; their inspected scope and current function responsibilities are described in [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [report Section 8](docs/phase1_report.md#8-member-responsibilities-contribution-evidence-and-recording-plan).
+
+Members 2 and 3 share `app/library.py` at the function level. Member 2 covers
+`list_inventory()`, `lend()`, `return_copy()`, and `overdue()`; Member 3 covers
+`reserve()` and `cancel_reservation()`. Member 1 covers `app/database.py` and
+Member 4 covers the conversation, parser, dialogue, responses, and interface
+integration. See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the complete matrix and
+the [report recording plan](docs/phase1_report.md#8-member-responsibilities-contribution-evidence-and-recording-plan)
+for the opening, closing, and actual-timestamp placeholders.
+
+## Execution evidence
+
+| Member | Test and scripted-demo evidence | Interactive CLI evidence | Visible test result |
+| --- | --- | --- | --- |
+| Member 1 | [Test/demo screenshot](docs/figures/member1_prayogshala.png) | [CLI screenshot](docs/figures/member1_prayogshala_cli.png) | Earlier revision: 10 passed |
+| Member 2 | [Test/demo screenshot](docs/figures/member2_prayogshala.png) | [CLI screenshot](docs/figures/member2_prayogshala_cli.png) | 14 passed, 3 skipped out of 17 discovered |
+| Member 3 | Placeholder in the report | Pending | Pending |
+| Member 4 | [Test/demo screenshot](docs/figures/member4_prayogshala.png) | [CLI screenshot](docs/figures/member4_prayogshala_cli.png) | 16 passed, 3 skipped out of 19 discovered |
+
+The skipped cases are optional web integration tests. These screenshots do not establish a no-skip Prayogshala pass. The [saved test output](evidence/test_results.txt) is an earlier 14-test local run and still needs refreshing; the [demo transcript](evidence/phase1_transcripts.txt) contains fixed-clock scenarios. Report Section 6.3 describes exactly what each screenshot shows, including incomplete conversations. `docs/img.png` is a separate historical development image.
 
 ## Project files
 
@@ -157,5 +327,11 @@ root so the CLI and web server share the same root-level `community_lib.db`.
 | `app/main.py` | FastAPI routes and browser UI hosting |
 | `app/static/` | Browser interface: HTML, CSS, and JavaScript |
 | `app/demo.py` | Reproducible scenario transcripts |
-| `tests/` | Functional and negative tests |
-| `docs/` | Design and report draft |
+| `tests/test_library.py` | 14 core rule and conversation tests |
+| `tests/test_reservations.py` | 2 reservation validation/lifecycle tests |
+| `tests/test_web.py` | 3 optional HTTP/UI integration tests |
+| `docs/` | Design and current Phase I report |
+| `docs/figures/` | Architecture diagrams and member execution screenshots |
+| `evidence/` | Fixed-clock demo transcript and saved test output |
+| `CONTRIBUTIONS.md` | Member responsibilities, selected commits, technical challenges, and planned member windows |
+| `STREAM_LINK.txt` | Verified recording URL placeholder |
