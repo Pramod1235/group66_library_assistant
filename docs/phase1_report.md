@@ -4,16 +4,16 @@
 
 **Course:** Conversational AI (S1-26_AIMLCZG521)  
 **Assessment:** Phase I — system design and core implementation (10 marks)  
-**Report status:** Technical content reviewed against the assignment. Members 1, 2, and 4 Prayogshala evidence is included in Section 6.3. Team verification, Member 3’s screenshot, current consolidated-suite evidence, faculty approval evidence, video details, and the phase tag remain to be completed before PDF submission.
+**Report status:** Technical content reviewed against the assignment. Test and interactive CLI evidence for all four members is included in Section 6.3. Team verification, a no-skip Prayogshala suite run, faculty approval evidence, video details, and the phase tag remain to be completed before PDF submission.
 
 **Table 1. Team identification and proposed technical areas.**
 
 | Member | Registration number | Proposed technical area | Verified commit / video evidence |
 | --- | --- | --- | --- |
-| Alluri Pramod Kumar Reddy | 2025AA05714 | Database & Data Management | cc942b7 / Video Timestamp|
-| S Syeed | 2025AA05925 | Inventory, Lending & Returns | ec13f28 and video timestamp pending |
-| Choudhury Bhabani Prasad | 2025AA05967 | Reservation Management | af0e9ef and video timestamp pending |
-| Savdesh Soni | 2025AA05986 | Conversational AI & Integration | 2c7b4c9 and video timestamp pending |
+| Alluri Pramod Kumar Reddy | 2025AA05714 | Database & Data Management | `cc942b7` / 01:22-05:20 |
+| S Syeed | 2025AA05925 | Inventory, Lending & Returns | `ec13f28` / 05:21-09:58 |
+| Choudhury Bhabani Prasad | 2025AA05967 | Reservation Management | `af0e9ef` / 09:59-14:39 |
+| Savdesh Soni | 2025AA05986 | Conversational AI & Integration | `2c7b4c9` / 14:40-20:00 |
 
 **Coordinator:** Alluri Pramod Kumar Reddy
 
@@ -264,7 +264,7 @@ On macOS/Linux, use `./.venv/bin/python`. Without the optional HTTP test depende
 
 ### 6.3 Member-wise Prayogshala execution evidence
 
-The following evidence is organized by the member order in Table 1. Members 1, 2, and 4 supplied the screenshots reproduced unchanged below. Member 3's screenshot remains a placeholder. The local 19-test result in Section 6.1 is separate from the Prayogshala results shown here.
+The following evidence is organized by the member order in Table 1. All four members supplied test and interactive CLI screenshots, reproduced unchanged below. The local 19-test result in Section 6.1 is separate from the Prayogshala results shown here.
 
 **Member 1 - Alluri Pramod Kumar Reddy (2025AA05714)**
 
@@ -337,13 +337,41 @@ The dates printed beside demo scenarios are fixed application test dates, not th
 
 **Member 3 - Choudhury Bhabani Prasad (2025AA05967)**
 
-> **Screenshot placeholder:** Insert Member 3's Prayogshala terminal screenshot showing the execution command and results. Add capture date, expected result, and actual result.
+**Test Evidence - Member 3**
+
+![Figure 8. Member 3 Prayogshala terminal showing 19 discovered tests and scripted-demo outputs](figures/member3_prayogshala.png)
+
+**Figure 8. Member 3 - Prayogshala test evidence.** The supplied screenshot shows the test summary and subsequent `python3 -m app.demo` execution in an active virtual environment at `/workspace/group66_library_assistant`. The terminal is scrolled below the original test invocation, and the browser-profile panel obscures some result lines. The screenshot is reproduced unchanged.
+
+| Evidence field | Observed detail |
+| --- | --- |
+| Test reproduction command | `python3 -m unittest discover -s tests -v`; the invocation itself is above the visible terminal region |
+| Actual test result | `Ran 19 tests in 1.018s`; `OK (skipped=3)` - 16 tests passed and 3 optional web tests were skipped |
+| Reservation coverage | The consolidated reservation tests for invalid dates and same-day reservation/cancellation history appear in the output |
+| Demonstration command | `python3 -m app.demo` |
+| Actual visible demonstration result | Projector availability 2/2; reservation 1 confirmed for P01-1 and M001; overlapping reservation for M002 rejected; camera loan recorded with due date 2026-01-12; overdue camera listed on the fixed demo clock of 2026-01-13 |
+| Evidence boundary | The damaged-return request is visible at the bottom, but its reply is outside the capture. This is a 16-pass/3-skip Prayogshala run, not a full no-skip pass |
+
+**CLI Evidence - Member 3**
+
+![Figure 9. Member 3 Prayogshala interactive CLI showing greeting, inventory, and copy-ID clarification](figures/member3_prayogshala_cli.png)
+
+**Figure 9. Member 3 - Interactive CLI evidence.** The supplied screenshot shows dependency installation followed by `python -m app.cli` in an active virtual environment. The CLI starts successfully and accepts user-entered requests. The browser-profile panel remains part of the original capture.
+
+| CLI interaction | Actual visible behavior |
+| --- | --- |
+| Startup and greeting | The assistant displays its welcome message and answers `hi` with the supported equipment, lending, return, and reservation actions |
+| Unsupported phrasing | `lending` receives a supported-actions help response |
+| Inventory query | `inventory` reports Projector 1/2, Camera 2/2, Cleaning robot 2/2, Drone 2/2, and Speakers 2/2 available |
+| Lending request | `lend` starts a pending loan and asks for a physical copy ID, listing good-condition copies |
+| Clarification | After `speaker`, the assistant repeats the copy-ID question and list; no specific copy or member has yet been supplied |
+| Evidence boundary | The capture ends while awaiting a copy ID. It demonstrates CLI startup, inventory, and clarification, not a completed loan, return, or reservation |
 
 **Member 4 - Savdesh Soni (2025AA05986)**
 
-![Figure 8. Member 4 Prayogshala terminal showing consolidated-suite results and CLI demo outputs](figures/member4_prayogshala.png)
+![Figure 10. Member 4 Prayogshala terminal showing consolidated-suite results and CLI demo outputs](figures/member4_prayogshala.png)
 
-**Figure 8. Member 4 - Prayogshala test and CLI demonstration evidence.** The supplied screenshot shows an active virtual environment in a JupyterLab terminal at `/workspace/group66_library_assistant`. The browser-profile panel is part of the supplied capture and obscures some terminal text.
+**Figure 10. Member 4 - Prayogshala test and CLI demonstration evidence.** The supplied screenshot shows an active virtual environment in a JupyterLab terminal at `/workspace/group66_library_assistant`. The browser-profile panel is part of the supplied capture and obscures some terminal text.
 
 | Evidence field | Observed detail |
 | --- | --- |
@@ -357,9 +385,9 @@ The dates printed beside demo scenarios are fixed application test dates, not th
 
 **Member 4 - Interactive CLI execution**
 
-![Figure 9. Member 4 Prayogshala interactive CLI showing reservation confirmation and overlap rejection](figures/member4_prayogshala_cli.png)
+![Figure 11. Member 4 Prayogshala interactive CLI showing reservation confirmation and overlap rejection](figures/member4_prayogshala_cli.png)
 
-**Figure 9. Member 4 - Interactive CLI evidence.** The supplied screenshot shows `python -m app.cli` running in an active virtual environment at `/workspace/group66_library_assistant`. It supplements Member 4's test evidence in Figure 8 with a user-driven reservation conversation. The original browser-profile panel obscures part of the terminal.
+**Figure 11. Member 4 - Interactive CLI evidence.** The supplied screenshot shows `python -m app.cli` running in an active virtual environment at `/workspace/group66_library_assistant`. It supplements Member 4's test evidence in Figure 10 with a user-driven reservation conversation. The original browser-profile panel obscures part of the terminal.
 
 | CLI interaction | Actual visible behavior |
 | --- | --- |
@@ -372,7 +400,6 @@ The dates printed beside demo scenarios are fixed application test dates, not th
 | Conflict clarification | The assistant offers `C01-2` as an alternative Camera copy and asks which copy ID to use |
 | Evidence boundary | The second request ends awaiting an alternative copy. No second reservation confirmation is shown |
 
-**Remaining evidence.** Add Member 3's screenshot and a current no-skip run of the full suite in Prayogshala. Member 1's interactive CLI evidence in Figure 5 demonstrates correction of an unavailable-copy request while retaining the member, followed by successful lending and returns. Member 4's Figure 9 shows overlap rejection and an alternative-copy prompt. The earlier `docs/img.png` remains a separate historical development image; the member-specific supplied screenshots are used in Figures 4-9.
 
 ### 6.4 Known constraints and defects
 
@@ -393,23 +420,22 @@ The responsibilities below follow the team's updated allocation and supplied rec
 
 | Member | Files/functions for demonstration and responsibility | Technical challenge and implemented resolution | Commit ID(s) and verified scope | Video timestamp |
 | --- | --- | --- | --- | --- |
-| Member 1 - Alluri Pramod Kumar Reddy (2025AA05714) | **Database and Data Management:** `app/database.py` - `connect()`, `initialize()`, `seed_demo()`, and `DEFAULT_DB`. Explain equipment/copy separation, six SQLite tables, foreign keys, condition/status checks, the partial unique index for open loans, transaction commit/rollback, and repeatable fictional seed data. | Preserve referential integrity and prevent multiple open loans for one copy. Enable foreign keys on each connection, use commit/rollback handling, enforce the partial unique index, and seed with `INSERT OR IGNORE`. | `cc942b7` - the team-selected contribution reference for Member 1. The commit concerns historical dialogue work; the database responsibility follows the team allocation. | Actual timestamp pending; planned **00:45-05:15** |
-| Member 2 - S Syeed (2025AA05925) | **Inventory, Lending and Returns:** `app/library.py` - `list_inventory()`, `lend()`, `return_copy()`, `overdue()`, with `_date()` and `_copy_and_member()` as shared helpers. Explain date-range availability, 1-30 day loans, due dates, condition restrictions, conflicting loans/reservations, reservation fulfillment, and overdue queries. Use `app/demo.py` and the lending/return tests in `tests/test_library.py` as execution support. | A returned item must not become available when damaged. Update the loan's return details and the copy condition in one transaction; inventory excludes damaged or under-repair copies and copies blocked by loans/reservations. | `ec13f28` - package consolidation preserving the current inventory, lending, return, and dialogue behavior. | Actual timestamp pending; planned **05:15-09:45** |
-| Member 3 - Choudhury Bhabani Prasad (2025AA05967) | **Reservation Management and Conflict Prevention:** `app/library.py` - `reserve()` and `cancel_reservation()`, reservation overlap queries, inclusive dates, and active/cancelled status transitions. Explain shared validation helpers, availability effects, and coordination with lending. Demonstrate `tests/test_reservations.py` and the reservation/conflict cases in `tests/test_library.py`. | Reject invalid dates and overlapping bookings while retaining cancellation history. Validate start on/after today and end on/after start, use `BEGIN IMMEDIATE` for conflict-check/write operations, apply inclusive overlap checks, and update status instead of deleting cancelled reservations. | `af0e9ef` - reservation and cancellation documentation in `app/library.py`. | Actual timestamp pending; planned **09:45-14:15** |
-| Member 4 - Savdesh Soni (2025AA05986) | **Conversational AI and Application Integration:** `app/conversation.py` - `reply()`, `_reply()`, `_recover()`, `_save()`; `app/nlp/parser.py` - `_intent()` and `_extract()`; `app/dialogue/state.py` - `load()` and `save()`; `app/dialogue/catalog.py`; `app/responses/messages.py`. Explain CLI integration through `app/cli.py`, optional API boundaries in `app/main.py`, and execution of the root test suite and `app/demo.py`. | Retain copy/member/date slots across turns and allow correction without losing valid context. Persist session-specific JSON in SQLite, ask targeted questions, recover from domain errors, and report uncertainty if a session write fails after a domain transaction committed. | `2c7b4c9` documents intent recognition, extraction, state persistence, and `reply()`. Those comments remain in the corresponding active modules after consolidation. The assigned integration/testing scope is broader than this documentation commit. | Actual timestamp pending; planned **14:15-18:45** |
+| Member 1 - Alluri Pramod Kumar Reddy (2025AA05714) | **Database and Data Management:** `app/database.py` - `connect()`, `initialize()`, `seed_demo()`, and `DEFAULT_DB`. Explain equipment/copy separation, six SQLite tables, foreign keys, condition/status checks, the partial unique index for open loans, transaction commit/rollback, and repeatable fictional seed data. | Preserve referential integrity and prevent multiple open loans for one copy. Enable foreign keys on each connection, use commit/rollback handling, enforce the partial unique index, and seed with `INSERT OR IGNORE`. | `cc942b7` - the team-selected contribution reference for Member 1. The commit concerns historical dialogue work; the database responsibility follows the team allocation. | Actual **01:22-05:20** |
+| Member 2 - S Syeed (2025AA05925) | **Inventory, Lending and Returns:** `app/library.py` - `list_inventory()`, `lend()`, `return_copy()`, `overdue()`, with `_date()` and `_copy_and_member()` as shared helpers. Explain date-range availability, 1-30 day loans, due dates, condition restrictions, conflicting loans/reservations, reservation fulfillment, and overdue queries. Use `app/demo.py` and the lending/return tests in `tests/test_library.py` as execution support. | A returned item must not become available when damaged. Update the loan's return details and the copy condition in one transaction; inventory excludes damaged or under-repair copies and copies blocked by loans/reservations. | `ec13f28` - package consolidation preserving the current inventory, lending, return, and dialogue behavior. | Actual **05:21-09:58** |
+| Member 3 - Choudhury Bhabani Prasad (2025AA05967) | **Reservation Management and Conflict Prevention:** `app/library.py` - `reserve()` and `cancel_reservation()`, reservation overlap queries, inclusive dates, and active/cancelled status transitions. Explain shared validation helpers, availability effects, and coordination with lending. Demonstrate `tests/test_reservations.py` and the reservation/conflict cases in `tests/test_library.py`. | Reject invalid dates and overlapping bookings while retaining cancellation history. Validate start on/after today and end on/after start, use `BEGIN IMMEDIATE` for conflict-check/write operations, apply inclusive overlap checks, and update status instead of deleting cancelled reservations. | `af0e9ef` - reservation and cancellation documentation in `app/library.py`. | Actual **09:59-14:39** |
+| Member 4 - Savdesh Soni (2025AA05986) | **Conversational AI and Application Integration:** `app/conversation.py` - `reply()`, `_reply()`, `_recover()`, `_save()`; `app/nlp/parser.py` - `_intent()` and `_extract()`; `app/dialogue/state.py` - `load()` and `save()`; `app/dialogue/catalog.py`; `app/responses/messages.py`. Explain CLI integration through `app/cli.py`, optional API boundaries in `app/main.py`, and execution of the root test suite and `app/demo.py`. | Retain copy/member/date slots across turns and allow correction without losing valid context. Persist session-specific JSON in SQLite, ask targeted questions, recover from domain errors, and report uncertainty if a session write fails after a domain transaction committed. | `2c7b4c9` documents intent recognition, extraction, state persistence, and `reply()`. Those comments remain in the corresponding active modules after consolidation. The assigned integration/testing scope is broader than this documentation commit. | Actual **14:40-20:00** |
 
-**Evidence mapping.** Members 1 and 2 explain different database and business-rule responsibilities; Members 2 and 3 share `app/library.py` at the function level rather than claiming the entire file independently. Member 4 explains how the conversational layer invokes those operations. Figures 4-9 provide the supplied execution evidence for Members 1, 2, and 4; Member 3's screenshot remains pending. The recording must show each member explaining and executing their assigned functions. Replace planned windows with actual playback timestamps after recording and link the accessible Microsoft Stream video. This item carries **2 individually assessed marks**.
 
-**Recording order from the supplied outline.** Target duration: **19 minutes 15 seconds**, with **4 minutes 30 seconds** per member. These are planned timings, not completed-recording evidence.
+**Actual recording timeline supplied by the team.** Total duration: **23 minutes 54 seconds**. The table below records the actual presenter windows provided by the team.
 
-| Planned time | Presenter | Technical focus and execution |
+| Actual time | Presenter | Technical focus and execution |
 | --- | --- | --- |
-| 00:00-00:45 | Coordinator - Alluri Pramod Kumar Reddy | Project title, Group 66, problem, repository, and four-module allocation |
-| 00:45-05:15 | Member 1 - Alluri Pramod Kumar Reddy | Database schema, connections, integrity constraints, seed data, and CLI inventory verification |
-| 05:15-09:45 | Member 2 - S Syeed | Inventory, lending, due dates, return conditions, overdue lookup, and reproducible damaged-return demonstration |
-| 09:45-14:15 | Member 3 - Choudhury Bhabani Prasad | Reservation date validation, overlapping booking rejection, cancellation, and reservation tests |
-| 14:15-18:45 | Member 4 - Savdesh Soni | Current parser/dialogue module paths, multi-turn CLI reservation, recovery, interface boundaries, and automated tests |
-| 18:45-19:15 | Coordinator - Alluri Pramod Kumar Reddy | Results, remaining limitations, and proposed Phase II work |
+| 00:00-01:21 | Coordinator - Alluri Pramod Kumar Reddy | Project title, Group 66, problem, repository, and four-module allocation |
+| 01:22-05:20 | Member 1 - Alluri Pramod Kumar Reddy | Database schema, connections, integrity constraints, seed data, and CLI inventory verification |
+| 05:21-09:58 | Member 2 - S Syeed | Inventory, lending, due dates, return conditions, overdue lookup, and reproducible damaged-return demonstration |
+| 09:59-14:39 | Member 3 - Choudhury Bhabani Prasad | Reservation date validation, overlapping booking rejection, cancellation, and reservation tests |
+| 14:40-20:00 | Member 4 - Savdesh Soni | Current parser/dialogue module paths, multi-turn CLI reservation, recovery, interface boundaries, and automated tests |
+| 20:01-23:54 | Coordinator - Alluri Pramod Kumar Reddy | Results, remaining limitations, and proposed Phase II work |
 
 **Recording commands.** Run the CLI from the repository root with `python3 -m app.cli` in Prayogshala. Use `python3 -m app.demo` for fixed-clock scenarios and `python3 -m unittest discover -s tests -v` for automated checks. The supplied script's older 14-test total must be replaced by the current suite's **19 discovered tests**; report passed and skipped counts exactly as shown by the recording environment. Open `app/nlp/parser.py` for `_intent()` and `_extract()`, and `app/dialogue/state.py` for persisted state, rather than showing their old locations inside the monolithic conversation file. Use reservation dates on or after the demonstration date for live CLI requests.
 
@@ -422,24 +448,12 @@ The responsibilities below follow the team's updated allocation and supplied rec
 | Problem and use cases | 1 | Group 66 scope, measurable objectives, six scenarios | Faculty-approved scope confirmation |
 | Architecture and design | 2 | Two labeled architecture figures, entity diagram, pipeline, data model and decision table | Check diagram rendering in final PDF |
 | Core implementation | 4 | Runnable CLI and FastAPI code, database rules, transcript and README | Demonstrate current build in Prayogshala |
-| Tests and execution | 1 | 19 local tests passed, expected/actual table, negative cases and limitations | Refresh saved test output; complete member placeholders and consolidated-suite Prayogshala evidence; record versions |
-| Individual contribution/video | 2 | Four names and draft allocation | Four verifiable technical contributions, commits, Stream timestamps and accessible link |
+| Tests and execution | 1 | 19 local tests passed, expected/actual table, negative cases and limitations | Refresh saved test output; complete no-skip consolidated-suite Prayogshala evidence; record versions |
+| Individual contribution/video | 2 | Four names, assigned responsibilities, selected commits, and team-supplied actual timestamps | Verify contribution demonstrations and add an accessible Stream link |
 
-**Required files and links.** Submit one report PDF named `Group_66_A1_PhaseI_Report.pdf`; a GitHub repository with readable history and tag `assignment-1`; a working Microsoft Stream institutional-access URL; the contribution matrix; screenshots, transcripts and test results; and setup commands. The README, `requirements.txt`, safe `.env.example`, source code and tests should remain in the same project repository. Complete the prescribed Taxila process and verify its deadline. No tag or Stream link was visible in the inspected local repository at the time of this draft.
 
 **Repository URL from local Git remote:** https://github.com/Pramod1235/group66_library_assistant  
 **Phase tag `assignment-1`:** Not yet visible locally.  
-**Microsoft Stream URL and faculty playback check:** To fill after recording.  
-**Faculty-approved project title/scope evidence:** To fill.  
-**Prayogshala screenshot references:** Member 1 - Figure 4, test/demo (`docs/figures/member1_prayogshala.png`), and Figure 5, interactive CLI (`docs/figures/member1_prayogshala_cli.png`); Member 2 - Figure 6, test/demo (`docs/figures/member2_prayogshala.png`), and Figure 7, interactive CLI (`docs/figures/member2_prayogshala_cli.png`); Member 4 - Figure 8, test/demo (`docs/figures/member4_prayogshala.png`), and Figure 9, interactive CLI (`docs/figures/member4_prayogshala_cli.png`); Member 3 - placeholder in Section 6.3. A full no-skip Prayogshala run remains pending.<br>
-**Coordinator:** To confirm exactly one member.  
-**Individual declaration/signatures:** To complete accurately before submission.
+**Microsoft Stream URL and faculty playback check:**  
+https://wilpbitspilaniacin0-my.sharepoint.com/personal/2025aa05986_wilp_bits-pilani_ac_in/_layouts/15/stream.aspx?id=%2Fpersonal%2F2025aa05986%5Fwilp%5Fbits%2Dpilani%5Fac%5Fin%2FDocuments%2FVideos%2FClipchamp%2FVideo%20Project%2FAssets%2F12%5F11%5F2026%2C%204%5F12%5F14%20PM%20%2D%20Screen%20%2D%20Video%20Project%2Ewebm&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2Ee2f6a912%2Dd547%2D4003%2Dac67%2D87b272884fc9&isSPOFile=1&xsdata=MDV8MDJ8fDM0YWVmZWFhMjNlNjQ0MTkwMWY0MDhkZjU3N2VhNGJmfGUyNGFjMDk0ZWZkODRhNmI5OGQ1YTEyOWIzMmE4YzlhfDB8MHw2MzkzMjU4NzM1NTEzODM1ODZ8VW5rbm93bnxWR1ZoYlhOVFpXTjFjbWwwZVZObGNuWnBZMlY4ZXlKRFFTSTZJbFJsWVcxelgwRlVVRk5sY25acFkyVmZVMUJQVEU5R0lpd2lWaUk2SWpBdU1DNHdNREF3SWl3aVVDSTZJbGRwYmpNeUlpd2lRVTRpT2lKUGRHaGxjaUlzSWxkVUlqb3hNWDA9fDF8TDJOb1lYUnpMekU1T2pWa1lqSTBOamd5WWpFMllqUTJOMkZoTnpBMU9Ua3dORFpsWTJWalpUTTNRSFJvY21WaFpDNTJNaTl0WlhOellXZGxjeTh4TnprMk9Ua3dOVFV5TnpFMHxhMDQzMWJmYTYwN2E0NDY5NmYzYzA4ZGY1NzdlYTRiZXxlNTk3MDMzYzQzNjc0YThhYTg1YWUzODc0N2Q0MTAzZg%3D%3D&sdata=WTVWMG9GNjFIS2R5UU5aNmxSQWR1bFdxWlY5TWkyRGdxMkhPSS95NUFGOD0%3D&ovuser=e24ac094-efd8-4a6b-98d5-a129b32a8c9a%2C2025aa05925%40wilp.bits-pilani.ac.in
 
-## 10. AI assistance and references
-
-AI assistance was used to draft and revise parts of the Python implementation, notebook, tests, diagrams and report. The team must review, test, understand and defend every credited component. Record any additional AI tools and significant generated portions used by the group. Do not fabricate commits, screenshots, tests, video participation or approval.
-
-1. BITS Pilani WILP, *Assignment 1 — Phase I: Conversational AI System Design and Core Implementation*, supplied course handout, especially the Group 66 row in Appendix A.
-2. Python Software Foundation, [`sqlite3` documentation](https://docs.python.org/3/library/sqlite3.html), accessed 2026-12-07.
-3. Python Software Foundation, [`unittest` documentation](https://docs.python.org/3/library/unittest.html), accessed 2026-12-07.
-4. FastAPI, [First Steps](https://fastapi.tiangolo.com/tutorial/first-steps/), accessed 2026-12-07.

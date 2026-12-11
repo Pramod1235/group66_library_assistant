@@ -17,7 +17,7 @@ physical handover.
 
 The package is consolidated into one `app/` directory. The CLI and business rules are implemented, and the report records **19 local tests passed with no skips**. Prayogshala test/scripted-demo and interactive CLI screenshots are included for Members 1, 2, and 4; Member 3 remains a placeholder. The supplied Prayogshala captures are separate from the local no-skip result.
 
-The project remains a submission draft. Remaining work includes Member 3's evidence, a no-skip Prayogshala suite run, refreshed saved test output, the four-person recording, faculty approval evidence, declarations/signatures, the final PDF, and the `assignment-1` tag. The tag is not currently visible locally, and `STREAM_LINK.txt` remains a placeholder. See the [Phase I report](docs/phase1_report.md) for the detailed readiness audit.
+The project remains a submission draft. Remaining work includes Member 3's evidence, a no-skip Prayogshala suite run, refreshed saved test output, the verified recording link and playback-access check, faculty approval evidence, declarations/signatures, the final PDF, and the `assignment-1` tag. The tag is not currently visible locally, and `STREAM_LINK.txt` remains a placeholder. See the [Phase I report](docs/phase1_report.md) for the detailed readiness audit.
 
 ## What works
 
@@ -281,14 +281,14 @@ databases and do not alter the live demo database.
 
 ## Team ownership
 
-| Member | Responsibility | Selected commit | Planned recording window |
+| Member | Responsibility | Selected commit | Actual recording window |
 | --- | --- | --- | --- |
-| Alluri Pramod Kumar Reddy - 2025AA05714 | Database and Data Management | `cc942b7` | 00:45-05:15 |
-| S Syeed - 2025AA05925 | Inventory, Lending and Returns | `ec13f28` | 05:15-09:45 |
-| Choudhury Bhabani Prasad - 2025AA05967 | Reservation Management and Conflict Prevention | `af0e9ef` | 09:45-14:15 |
-| Savdesh Soni - 2025AA05986 | Conversational AI and Application Integration | `2c7b4c9` | 14:15-18:45 |
+| Alluri Pramod Kumar Reddy - 2025AA05714 | Database and Data Management | `cc942b7` | 01:22-05:20 |
+| S Syeed - 2025AA05925 | Inventory, Lending and Returns | `ec13f28` | 05:21-09:58 |
+| Choudhury Bhabani Prasad - 2025AA05967 | Reservation Management and Conflict Prevention | `af0e9ef` | 09:59-14:39 |
+| Savdesh Soni - 2025AA05986 | Conversational AI and Application Integration | `2c7b4c9` | 14:40-20:00 |
 
-Coordinator: **Alluri Pramod Kumar Reddy**. The recording target is **19:15**; actual video timestamps and the verified Stream URL remain pending. The selected commits are team contribution references; their inspected scope and current function responsibilities are described in [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [report Section 8](docs/phase1_report.md#8-member-responsibilities-contribution-evidence-and-recording-plan).
+Coordinator: **Alluri Pramod Kumar Reddy**. The actual recording duration supplied by the team is **23:54**; the verified Stream URL remains pending. The selected commits are team contribution references; their inspected scope and current function responsibilities are described in [CONTRIBUTIONS.md](CONTRIBUTIONS.md) and [report Section 8](docs/phase1_report.md#8-member-responsibilities-contribution-evidence-and-recording-plan).
 
 Members 2 and 3 share `app/library.py` at the function level. Member 2 covers
 `list_inventory()`, `lend()`, `return_copy()`, and `overdue()`; Member 3 covers
@@ -296,7 +296,7 @@ Members 2 and 3 share `app/library.py` at the function level. Member 2 covers
 Member 4 covers the conversation, parser, dialogue, responses, and interface
 integration. See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the complete matrix and
 the [report recording plan](docs/phase1_report.md#8-member-responsibilities-contribution-evidence-and-recording-plan)
-for the opening, closing, and actual-timestamp placeholders.
+for the actual opening, member presentations, and closing timestamps.
 
 ## Execution evidence
 
@@ -333,5 +333,5 @@ root so the CLI and web server share the same root-level `community_lib.db`.
 | `docs/` | Design and current Phase I report |
 | `docs/figures/` | Architecture diagrams and member execution screenshots |
 | `evidence/` | Fixed-clock demo transcript and saved test output |
-| `CONTRIBUTIONS.md` | Member responsibilities, selected commits, technical challenges, and planned member windows |
+| `CONTRIBUTIONS.md` | Member responsibilities, selected commits, technical challenges, and actual member timestamps |
 | `STREAM_LINK.txt` | Verified recording URL placeholder |
